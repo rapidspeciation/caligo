@@ -1,11 +1,12 @@
 import { en, type Dict } from './en';
 import { es } from './es';
+import { pt } from './pt';
 import type { Locale } from './config';
 
 export * from './config';
 export type { Dict };
 
-const DICTS: Record<Locale, Dict> = { en, es };
+const DICTS: Record<Locale, Dict> = { en, es, pt };
 
 export function getDict(locale: Locale): Dict {
   return DICTS[locale];

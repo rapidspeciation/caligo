@@ -23,8 +23,8 @@ const shown = SHOWN_LOCAL_PILOTS.length;
 const rest = LOCAL_PILOTS.length - shown;
 const word = (n: number) => c.numbers[n] ?? String(n);
 const more = rest > 0 ? (rest === 1 ? c.moreOne : c.more).replace('{Shown}', word(shown).replace(/^./, (ch) => ch.toUpperCase())).replace('{shown}', word(shown)).replace('{rest}', word(rest)) : '';
-/** Two institutions are joined by "and"/"y" or ";" in the data. */
-const manyPlaces = (s: string) => /;| (?:and|y) (?:Universidad|Instituto|Centro)\b/.test(s);
+/** Two institutions are joined by "and"/"y"/"e" or ";" in the data. */
+const manyPlaces = (s: string) => /;| (?:and|y|e) (?:Universidad|Instituto|Centro)\b/.test(s);
 ---
 
 <section id="local-pilots" class="section section--panel local-pilots" aria-labelledby="local-pilots-title">
@@ -140,7 +140,8 @@ const manyPlaces = (s: string) => /;| (?:and|y) (?:Universidad|Instituto|Centro)
   .local-media img {
     display: block;
     width: 100%;
-    aspect-ratio: 16 / 10;
+    /* The photos are 4:3; a wider frame clipped the wing tips on phones. */
+    aspect-ratio: 4 / 3;
     height: auto;
     object-fit: cover;
   }
@@ -231,7 +232,6 @@ const manyPlaces = (s: string) => /;| (?:and|y) (?:Universidad|Instituto|Centro)
       gap: var(--space-xs) var(--space-l);
       padding: var(--space-m);
     }
-    .local-media img { aspect-ratio: 4 / 3; }
   }
 
   /* Tablets and small laptops: leaders and institution side by side. */

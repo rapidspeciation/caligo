@@ -33,7 +33,7 @@ const pp = t.projects.pilotProposal;
 
 const publishedPilots = PILOTS.filter((pilot) => pilot.publish);
 
-const sourcesLabel = locale === 'es' ? 'Fuentes' : 'Sources';
+const sourcesLabel = { en: 'Sources', es: 'Fuentes', pt: 'Fontes' }[locale];
 
 // Map from PILOTS.id to PROJECTS.id for the proposal lookup.
 const pilotToProjectId: Record<string, string> = {

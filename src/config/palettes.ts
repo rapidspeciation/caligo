@@ -36,8 +36,10 @@ export interface PaletteMeta {
   readonly id: PaletteId;
   readonly nameEn: string;
   readonly nameEs: string;
+  readonly namePt: string;
   readonly descEn: string;
   readonly descEs: string;
+  readonly descPt: string;
   /** Small preview swatches shown in the selector (bg, surface, text, accent). */
   readonly preview: {
     readonly dark: readonly [string, string, string, string];
@@ -50,8 +52,10 @@ export const PALETTES: Readonly<Record<PaletteId, PaletteMeta>> = {
     id: 'caligo',
     nameEn: 'Caligo',
     nameEs: 'Caligo',
+    namePt: 'Caligo',
     descEn: 'Warm ivory and burnt orange, from the provisional Caligo logo.',
     descEs: 'Marfil cálido y naranja quemado, del logotipo provisional de Caligo.',
+    descPt: 'Marfim quente e laranja queimado, do logotipo provisório da Caligo.',
     preview: {
       dark:  ['#171310', '#201A16', '#F2ECE1', '#E38249'],
       light: ['#FCF6EA', '#FFFDF7', '#2B2A2C', '#A44A14'],
@@ -61,8 +65,10 @@ export const PALETTES: Readonly<Record<PaletteId, PaletteMeta>> = {
     id: 'canopy',
     nameEn: 'Canopy',
     nameEs: 'Dosel',
+    namePt: 'Dossel',
     descEn: 'Deep-forest near-black with a crisp scientific emerald.',
     descEs: 'Casi negro de bosque profundo con esmeralda científico nítido.',
+    descPt: 'Quase preto de floresta profunda com esmeralda científico nítido.',
     preview: {
       dark:  ['#07100D', '#0E1C18', '#DAE8E1', '#34D399'],
       light: ['#EEF4F0', '#FFFFFF', '#17231D', '#04795F'],
@@ -72,8 +78,10 @@ export const PALETTES: Readonly<Record<PaletteId, PaletteMeta>> = {
     id: 'morpho',
     nameEn: 'Morpho',
     nameEs: 'Morpho',
+    namePt: 'Morpho',
     descEn: 'Indigo blue-black with restrained iridescent blue.',
     descEs: 'Índigo negro-azulado con azul iridiscente contenido.',
+    descPt: 'Índigo azul-escuro com azul iridescente contido.',
     preview: {
       dark:  ['#0A101B', '#131A28', '#DDE4F2', '#7BA6EE'],
       light: ['#EEF1F7', '#FFFFFF', '#161D2C', '#2E4E9E'],

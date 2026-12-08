@@ -64,7 +64,7 @@ const tallestFigure = publicationExamples
 const TIER_KINDS = ['barcode', 'resequencing', 'reference'] as const;
 const tiers = t.science.tiers;
 
-const sourcesLabel = locale === 'es' ? 'Fuentes' : 'Sources';
+const sourcesLabel = { en: 'Sources', es: 'Fuentes', pt: 'Fontes' }[locale];
 ---
 
 <Base locale={locale} title={s.metaTitle} description={s.metaDescription} page="/science">
@@ -80,7 +80,7 @@ const sourcesLabel = locale === 'es' ? 'Fuentes' : 'Sources';
         {feedback.reference.body.map((para) => <p class="prose-para content-body">{para}</p>)}
       </div>
       <aside class="genome-goal ink-card" data-card="link" aria-labelledby="genome-goal-heading">
-        <p class="goal-number"><span class="marker">{locale === 'es' ? '1.000' : '1,000'}</span></p>
+        <p class="goal-number"><span class="marker">{locale === 'en' ? '1,000' : '1.000'}</span></p>
         <h3 id="genome-goal-heading" class="goal-heading">{feedback.reference.goalHeading}</h3>
         <p class="content-body">{feedback.reference.goalBody}</p>
         <a target="_blank"

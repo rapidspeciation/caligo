@@ -31,12 +31,16 @@ const entries: Entry[] = [
   ...EVENTS.map((event) => ({ kind: 'event' as const, sort: event.start, event })),
 ].sort((a, b) => a.sort.localeCompare(b.sort));
 const hackClosed = isPast(HACKATHON_REGISTRATION_DEADLINE);
-const todayLabel = locale === 'es' ? 'Hoy' : 'Today';
+const todayLabel = { en: 'Today', es: 'Hoy', pt: 'Hoje' }[locale];
 /* Every card leads somewhere, so the whole card is the link. */
 const eventLinks: Record<string, { href: string; label: string; external?: boolean }> = {
   'bogota-2026': {
     href: `${localePath(locale, '/projects')}#heliconius`,
-    label: locale === 'es' ? 'Proyecto piloto de Heliconius' : 'The Heliconius pilot project',
+    label: {
+      en: 'The Heliconius pilot project',
+      es: 'Proyecto piloto de Heliconius',
+      pt: 'O projeto piloto de Heliconius',
+    }[locale],
   },
 };
 ---
@@ -62,7 +66,7 @@ const eventLinks: Record<string, { href: string; label: string; external?: boole
         <time class="timeline-dates" datetime={entry.call.deadline}>{pick(entry.call.date, locale)}</time>
       </div>
       <h3 class="timeline-name closed-call-title">{pick(entry.call.name, locale)}</h3>
-      <p class="timeline-location">{entry.call.country}</p>
+      <p class="timeline-location">{pick(entry.call.country, locale)}</p>
       <p class="timeline-summary">{pick(entry.call.summary, locale)}</p>
       <a class="text-link timeline-link card-link" href={`${localePath(locale, '/funding')}#past-calls-title`}>{funding.seePast}<Icon name="arrow-right" /></a>
     </li>

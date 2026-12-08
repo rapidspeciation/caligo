@@ -160,6 +160,58 @@ export const scienceFeedback: Record<Locale, ScienceFeedbackContent> = {
       ],
     },
   },
+  pt: {
+    pageTitle: 'Genomas de referência',
+    pageIntro: 'Um recurso científico compartilhado para compreender e conservar borboletas e mariposas neotropicais.',
+    reference: {
+      eyebrow: 'O recurso compartilhado',
+      heading: 'O que é um genoma de referência?',
+      body: [
+        'Um genoma de referência é a sequência de DNA montada de um indivíduo, usada como padrão para a sua espécie. Ele apoia pesquisas em conservação, ecologia, evolução, taxonomia, comportamento, agricultura e silvicultura.',
+        'Pesquisadores podem compará-lo com outras espécies para ver como genes e cromossomos mudaram. Também podem alinhar dados de leituras curtas, mais econômicos, de muitos indivíduos à referência para estudar parentesco, tamanho e conectividade populacional, seleção natural e troca gênica.',
+      ],
+      goalHeading: 'espécies em escala cromossômica',
+      goalBody: 'A Caligo busca gerar 1.000 genomas de referência de borboletas e mariposas neotropicais na e para a América Latina.',
+      standardsLink: 'Padrões de montagem do EBP',
+    },
+    analysis: {
+      eyebrow: 'Análise e treinamento',
+      heading: 'Aprender analisando juntos',
+      body: [
+        'A Caligo analisará esses genomas em conjunto, de modo que cada conjunto de dados também seja uma oportunidade de treinamento. Cursos e materiais didáticos acompanham o trabalho prático que reúne especialistas em genômica e pesquisadores em formação.',
+        'Isso começa com os primeiros projetos piloto. Para participar, entre em contato com os líderes dos projetos.',
+      ],
+      projectsLink: 'Explore os projetos piloto propostos',
+    },
+    publications: {
+      eyebrow: 'Exemplos publicados',
+      heading: 'O que os genomas neotropicais já revelam',
+      intro: 'Estes estudos mostram como genomas de referência e dados populacionais podem revelar mudanças cromossômicas, radiações rápidas e origens híbridas.',
+      figureLabel: 'Figura publicada',
+    },
+    evidence: {
+      eyebrow: 'Perguntas para a Caligo',
+      heading: 'Da evidência publicada a novas perguntas',
+      intro: 'Quatro descobertas publicadas conduzem aos projetos piloto propostos pela Caligo e mostram o que novas amostras ou dados genômicos podem revelar a seguir.',
+    },
+    ethics: {
+      heading: 'Planejando uma amostragem responsável',
+      body: [
+        'Os planos de amostragem precisam de autorizações, registros de espécimes, acordos sobre como resultados de pesquisa, treinamento e outros benefícios serão compartilhados, além de um plano de gestão de dados.',
+        'Os requisitos variam entre os países, e sequenciar ou exportar amostras pode exigir autorizações adicionais. A amostragem em terras de povos indígenas exige o consentimento deles. A Caligo só apoiará amostragens com forte participação de pesquisadores locais.',
+      ],
+      checklistHeading: 'O que um plano de amostragem precisa',
+      checklist: [
+        'Autorizações',
+        'Registros de espécimes',
+        'Acordos sobre o compartilhamento de resultados, treinamento e outros benefícios',
+        'Um plano de gestão de dados',
+        'Autorizações adicionais para sequenciar ou exportar amostras, quando exigidas',
+        'Consentimento dos povos indígenas para amostrar em suas terras',
+        'Forte participação de pesquisadores locais',
+      ],
+    },
+  },
 };
 
 export const publicationExamples: readonly PublicationExample[] = [
@@ -174,10 +226,12 @@ export const publicationExamples: readonly PublicationExample[] = [
       alt: {
         en: 'A phylogeny of Heliconius butterflies beside chromosome counts, distribution maps and wing photographs.',
         es: 'Una filogenia de mariposas Heliconius junto a conteos cromosómicos, mapas de distribución y fotografías de alas.',
+        pt: 'Uma filogenia de borboletas Heliconius ao lado de contagens cromossômicas, mapas de distribuição e fotografias de asas.',
       },
       caption: {
         en: 'Chromosome counts and three inferred fusions between the female-specific W chromosome and autosomes.',
         es: 'Conteos cromosómicos y tres fusiones inferidas entre el cromosoma W, específico de las hembras, y autosomas.',
+        pt: 'Contagens cromossômicas e três fusões inferidas entre o cromossomo W, específico das fêmeas, e autossomos.',
       },
       licence: 'CC0 1.0',
       licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
@@ -194,16 +248,19 @@ export const publicationExamples: readonly PublicationExample[] = [
       alt: {
         en: 'Time-calibrated phylogenies of Mechanitis and Melinaea butterflies with wing patterns, hybridisation arrows, chromosome counts, maps and elevation ranges.',
         es: 'Filogenias calibradas en el tiempo de mariposas Mechanitis y Melinaea con patrones alares, flechas de hibridación, conteos cromosómicos, mapas y rangos de elevación.',
+        pt: 'Filogenias calibradas no tempo de borboletas Mechanitis e Melinaea com padrões alares, setas de hibridização, contagens cromossômicas, mapas e faixas de altitude.',
       },
       caption: {
         en: 'Two rapid radiations viewed through evolutionary relationships, geography, chromosome number and evidence of hybridisation.',
         es: 'Dos radiaciones rápidas vistas a través de sus relaciones evolutivas, geografía, número de cromosomas y evidencia de hibridación.',
+        pt: 'Duas radiações rápidas vistas por meio de relações evolutivas, geografia, número de cromossomos e evidências de hibridização.',
       },
       licence: 'CC BY 4.0',
       licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
       changes: {
         en: 'Resized and re-encoded from the PMC-hosted figure.',
         es: 'Redimensionada y recodificada a partir de la figura alojada en PMC.',
+        pt: 'Redimensionada e recodificada a partir da figura hospedada no PMC.',
       },
     },
   },
@@ -218,16 +275,19 @@ export const publicationExamples: readonly PublicationExample[] = [
       alt: {
         en: 'An evolutionary tree showing Heliconius elevatus arising mainly from H. pardalinus, with a smaller genomic contribution from H. melpomene.',
         es: 'Un árbol evolutivo que muestra el origen de Heliconius elevatus principalmente desde H. pardalinus, con una contribución genómica menor de H. melpomene.',
+        pt: 'Uma árvore evolutiva mostrando Heliconius elevatus originando-se principalmente de H. pardalinus, com uma contribuição genômica menor de H. melpomene.',
       },
       caption: {
         en: 'A cropped panel showing the inferred hybrid origin of Heliconius elevatus and the genomic contribution from each parental lineage.',
         es: 'Un panel recortado que muestra el origen híbrido inferido de Heliconius elevatus y la contribución genómica de cada linaje parental.',
+        pt: 'Um painel recortado mostrando a origem híbrida inferida de Heliconius elevatus e a contribuição genômica de cada linhagem parental.',
       },
       licence: 'CC BY 4.0',
       licenceUrl: 'https://creativecommons.org/licenses/by/4.0/',
       changes: {
         en: 'Cropped to panel e, with the panel letter removed and a white margin added.',
         es: 'Recortada al panel e; se retiró la letra del panel y se añadió un margen blanco.',
+        pt: 'Recortada para o painel e, com a letra do painel removida e uma margem branca adicionada.',
       },
     },
   },

@@ -1,29 +1,61 @@
 ---
 /*
-  Bilingual 404 page.
+  Multilingual 404 page.
 
-  Shows both EN and ES so visitors see useful content regardless of which
-  language they expected. EN is the primary (HTML lang="en"); ES section is
-  explicitly marked lang="es". Both sections link back to their respective
-  home routes — no meta-refresh or JavaScript redirect (WCAG 2.2.1).
+  GitHub Pages serves one static 404.html for every missing URL. Without
+  JavaScript, all three language blocks (EN, ES and PT) are visible and each
+  links back to its home route (no meta-refresh or JS redirect, WCAG 2.2.1),
+  with EN as the primary static HTML (<html lang="en">, one static <h1>).
+  With JavaScript, the inline script detects the locale from the first path
+  segment after the deploy base, keeps only that language's block (promoting
+  its heading to the single visible <h1>), and localises the title, header,
+  navigation, language switcher (pointing to localized homes) and footer.
 
   noindex — an error page should not be indexed, and it has no locale-specific
   route, so it emits no canonical/hreflang alternates (those would point at
-  non-existent /en/404/ and /es/404/ URLs).
+  non-existent /en/404/, /es/404/ and /pt/404/ URLs).
 */
 import Base from '../layouts/Base.astro';
-import { getDict, localePath } from '../i18n';
+import { getDict, localePath, LOCALES } from '../i18n';
+import { navItems } from '../config/nav';
 
 const dictEn = getDict('en');
 const dictEs = getDict('es');
+const dictPt = getDict('pt');
 const nEn = dictEn.notFound;
 const nEs = dictEs.notFound;
+const nPt = dictPt.notFound;
+
+// The chrome (title, header, menu, footer, language switcher) for each
+// language, so the inline script can put the whole page in the language of
+// the missing address. The static HTML stays English.
+const chrome = Object.fromEntries(
+  LOCALES.map((code) => {
+    const t = getDict(code);
+    return [code, {
+      title: `${t.notFound.title} | Caligo`,
+      description: t.notFound.body,
+      home: localePath(code, '/'),
+      skip: t.common.skipToContent,
+      descriptor: t.site.descriptor,
+      menu: t.common.menu,
+      chooseLanguage: t.common.chooseLanguage,
+      toggleTheme: t.common.toggleTheme,
+      nav: navItems(t).map((item) => ({ href: localePath(code, item.path), label: item.label })),
+      tagline: t.footer.tagline,
+      rights: `© ${new Date().getFullYear()} ${t.footer.rights}`,
+      join: { href: `${localePath(code, '/participate')}#join`, label: t.join.ctaSecondary },
+    }];
+  }),
+);
+const base = import.meta.env.BASE_URL;
 ---
 
 <Base
   locale="en"
   title={`${nEn.title} | Caligo`}
   description={nEn.body}
+  page="/404"
   noindex={true}
 >
   <section class="not-found container-narrow">
@@ -70,25 +102,121 @@ const nEs = dictEs.notFound;
 
     <!-- Español -->
     <div class="not-found-block" lang="es">
-      <h2 class="not-found-heading-es">{nEs.title}</h2>
+      <p class="not-found-eyebrow not-found-eyebrow--alt mono">404</p>
+      <h2 class="not-found-heading-alt">{nEs.title}</h2>
       <p class="not-found-body">{nEs.body}</p>
       <p class="not-found-cta">
         <a class="btn" href={localePath('es', '/')}>{nEs.homeLink}</a>
       </p>
     </div>
 
+    <!-- Português -->
+    <div class="not-found-block" lang="pt">
+      <p class="not-found-eyebrow not-found-eyebrow--alt mono">404</p>
+      <h2 class="not-found-heading-alt">{nPt.title}</h2>
+      <p class="not-found-body">{nPt.body}</p>
+      <p class="not-found-cta">
+        <a class="btn" href={localePath('pt', '/')}>{nPt.homeLink}</a>
+      </p>
+    </div>
+
   </section>
   <!-- One file serves every missing address, so the page reads the language
-       from the address and keeps only that block. Without scripts both stay. -->
-  <script is:inline>
-    (function () {
-      var es = /\/es(\/|$)/.test(location.pathname);
-      document.documentElement.lang = es ? 'es' : 'en';
-      document.querySelectorAll('.not-found-block').forEach(function (block) {
-        block.hidden = (block.lang === 'es') !== es;
+       from the address (the first part after the site's base) and keeps only
+       that block, then puts the header, menu and footer in that language.
+       Without scripts all three blocks stay, under the English chrome. -->
+  <script is:inline define:vars={{ chrome, base }}>
+    var first = location.pathname.slice(base.length).replace(/^\//, '').split('/')[0];
+    var lang = first === 'es' || first === 'pt' ? first : 'en';
+    var c = chrome[lang];
+    var d = document;
+    function each(sel, fn) { d.querySelectorAll(sel).forEach(fn); }
+    function text(sel, value) { each(sel, function (el) { el.textContent = value; }); }
+
+    var section = d.querySelector('.not-found');
+    if (section) section.setAttribute('data-single-lang', lang);
+    each('.not-found-block', function (block) { block.hidden = block.lang !== lang; });
+
+    if (lang !== 'en') {
+      d.documentElement.lang = lang;
+      d.title = c.title;
+      var meta = d.querySelector('meta[name="description"]');
+      if (meta) meta.setAttribute('content', c.description);
+
+      // The visible block's heading becomes the page's one visible top heading.
+      each('.not-found-block[lang="' + lang + '"] h2', function (h2) {
+        var h1 = d.createElement('h1');
+        for (var i = 0; i < h2.attributes.length; i++) h1.setAttribute(h2.attributes[i].name, h2.attributes[i].value);
+        h1.textContent = h2.textContent;
+        h2.replaceWith(h1);
       });
-      document.querySelectorAll('header [aria-current="page"]').forEach(function (link) { link.removeAttribute('aria-current'); });
-    })();
+
+      text('.skip-link', c.skip);
+      text('.brand-sub', c.descriptor);
+      each('.brand', function (a) { a.setAttribute('href', c.home); });
+      each('.primary-nav, .mobile-nav', function (nav) {
+        nav.setAttribute('aria-label', c.menu);
+        nav.querySelectorAll('a').forEach(function (a, i) {
+          if (!c.nav[i]) return;
+          a.setAttribute('href', c.nav[i].href);
+          a.textContent = c.nav[i].label;
+        });
+      });
+      text('.menu-btn .sr-only', c.menu);
+      each('[data-mode-toggle]', function (btn) { btn.setAttribute('aria-label', c.toggleTheme); });
+      text('[data-mode-toggle] .sr-only', c.toggleTheme);
+
+      // The footer comes after this script, so it waits for the page to be read.
+      function footer() {
+        text('.footer-tagline', c.tagline);
+        text('.footer-base > p', c.rights);
+        each('.footer-pages a', function (a, i) {
+          if (!c.nav[i]) return;
+          a.setAttribute('href', c.nav[i].href);
+          a.textContent = c.nav[i].label;
+        });
+        each('.footer-join', function (a) {
+          a.setAttribute('href', c.join.href);
+          for (var n = a.firstChild; n; n = n.nextSibling) {
+            if (n.nodeType === 3 && n.nodeValue.trim()) { n.nodeValue = c.join.label; break; }
+          }
+        });
+      }
+      if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', footer, { once: true });
+      else footer();
+
+      // Language switchers: the detected language becomes the active pill,
+      // the other two link to their homes. Attributes are carried over so
+      // the switcher's scoped styles still apply.
+      function retag(el, tag) {
+        var next = d.createElement(tag);
+        for (var i = 0; i < el.attributes.length; i++) {
+          var name = el.attributes[i].name;
+          if (name === 'class' || name === 'lang' || name.indexOf('data-astro-cid') === 0) next.setAttribute(name, el.attributes[i].value);
+        }
+        while (el.firstChild) next.appendChild(el.firstChild);
+        el.replaceWith(next);
+        return next;
+      }
+      each('.lang', function (group) {
+        group.setAttribute('aria-label', c.chooseLanguage);
+        Array.prototype.slice.call(group.children).forEach(function (item) {
+          var code = item.getAttribute('lang');
+          if (!chrome[code]) return;
+          if (code === lang) {
+            var pill = retag(item, 'span');
+            pill.classList.add('is-active');
+            pill.setAttribute('aria-current', 'true');
+          } else {
+            var link = retag(item, 'a');
+            link.classList.remove('is-active');
+            link.setAttribute('href', chrome[code].home);
+            link.setAttribute('hreflang', code);
+            link.setAttribute('data-lang-choice', code);
+          }
+        });
+      });
+    }
   </script>
 </Base>
 
@@ -155,9 +283,12 @@ const nEs = dictEs.notFound;
     border-top: 1px solid var(--hairline);
   }
 
-  /* When the page shows Spanish only, that block leads like the English one. */
-  .not-found-block[hidden] + .not-found-block { margin-top: 0; padding-top: 0; border-top: 0; }
-  .not-found-block[hidden] + .not-found-block .not-found-heading-es { font-size: var(--step-3); line-height: 1.1; max-width: 18ch; }
+  .not-found-eyebrow--alt { display: none; }
+
+  /* When the page shows one language only, that block leads like the English one. */
+  .not-found[data-single-lang] .not-found-block + .not-found-block { margin-top: 0; padding-top: 0; border-top: 0; }
+  .not-found[data-single-lang] .not-found-eyebrow--alt { display: block; }
+  .not-found[data-single-lang] .not-found-heading-alt { font-size: var(--step-3); line-height: 1.1; max-width: 18ch; letter-spacing: -0.018em; }
 
   .not-found-eyebrow {
     margin: 0 0 var(--space-s);
@@ -178,7 +309,7 @@ const nEs = dictEs.notFound;
     max-width: 18ch;
   }
 
-  .not-found-heading-es {
+  .not-found-heading-alt {
     margin: 0 0 var(--space-s);
     font-family: var(--font-display);
     font-size: var(--step-2);

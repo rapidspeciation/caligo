@@ -1,10 +1,11 @@
 ---
 /*
   The bare domain. GitHub Pages sends this same file to everyone, so it holds
-  no text in either language: a script picks the language before anything is
-  drawn and opens /es/ or /en/. Order: the visitor's own earlier EN/ES choice
-  (saved by the language switcher), then the browser's languages
-  (Spanish or Portuguese -> Spanish, English -> English), otherwise English.
+  no text in any language: a script picks the language before anything is
+  drawn and opens /es/, /pt/ or /en/. Order: the visitor's own earlier
+  EN/ES/PT choice (saved by the language switcher), then the browser's
+  languages (Spanish -> Spanish, Portuguese -> Portuguese, English -> English),
+  otherwise English.
 
   No preload hints here on purpose: measured on a slow connection they
   competed with the language page for bandwidth and were cancelled when it
@@ -13,6 +14,7 @@
 import { localePath } from '../i18n';
 const en = localePath('en', '/');
 const es = localePath('es', '/');
+const pt = localePath('pt', '/');
 const site = Astro.site ?? new URL('https://caligogenomics.com/');
 ---
 
@@ -20,22 +22,24 @@ const site = Astro.site ?? new URL('https://caligogenomics.com/');
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <script is:inline define:vars={{ en, es }}>
+    <script is:inline define:vars={{ en, es, pt }}>
       (function () {
         var pick = null;
         try {
           var saved = localStorage.getItem('caligo-lang');
-          if (saved === 'en' || saved === 'es') pick = saved;
+          if (saved === 'en' || saved === 'es' || saved === 'pt') pick = saved;
         } catch (_) {}
         if (!pick) {
           var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
           for (var i = 0; i < langs.length && !pick; i++) {
             var tag = String(langs[i]).toLowerCase().slice(0, 2);
-            if (tag === 'es' || tag === 'pt') pick = 'es';
+            if (tag === 'es') pick = 'es';
+            else if (tag === 'pt') pick = 'pt';
             else if (tag === 'en') pick = 'en';
           }
         }
-        location.replace((pick === 'es' ? es : en) + location.search + location.hash);
+        var dest = pick === 'es' ? es : pick === 'pt' ? pt : en;
+        location.replace(dest + location.search + location.hash);
       })();
     </script>
     <noscript><meta http-equiv="refresh" content={`0; url=${en}`} /></noscript>
@@ -44,6 +48,7 @@ const site = Astro.site ?? new URL('https://caligogenomics.com/');
     <meta name="robots" content="noindex, follow" />
     <link rel="alternate" hreflang="en" href={new URL(en, site).href} />
     <link rel="alternate" hreflang="es" href={new URL(es, site).href} />
+    <link rel="alternate" hreflang="pt" href={new URL(pt, site).href} />
     <link rel="alternate" hreflang="x-default" href={new URL(en, site).href} />
     <style>
       html { background: #fcf6ea; color-scheme: light dark; }
@@ -58,7 +63,7 @@ const site = Astro.site ?? new URL('https://caligogenomics.com/');
   </head>
   <body>
     <noscript>
-      <p><a href={en}>English</a> · <a href={es} lang="es">Español</a></p>
+      <p><a href={en}>English</a> · <a href={es} lang="es">Español</a> · <a href={pt} lang="pt">Português</a></p>
     </noscript>
   </body>
 </html>

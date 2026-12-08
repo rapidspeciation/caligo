@@ -360,7 +360,9 @@ const data = {
     border: 0;
     min-width: 0;
   }
-  .fission-mode legend { padding: 0; margin-bottom: 0.45rem; }
+  /* Keep the prompt's right padding: the Replay pill sits there. A legend
+     shrinks to its text unless told to fill the row. */
+  .fission-mode legend { width: 100%; padding-block: 0; padding-inline: 0 7.75rem; margin-bottom: 0.45rem; }
   /* Each answer carries the mark it draws on the chromosomes. */
   .fission-key { flex: none; width: 0.7rem; height: 1.5rem; }
   .fission-key rect { fill: var(--accent); }

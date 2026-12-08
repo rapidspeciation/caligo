@@ -50,8 +50,8 @@ interface VideoSource {
 interface Props {
   /** Which media record to render. Must exist in src/data/records.ts MEDIA[]. */
   readonly mediaId: string;
-  /** Which locale's bilingual strings to render. */
-  readonly locale: 'en' | 'es';
+  /** Which locale's localized strings to render. */
+  readonly locale: 'en' | 'es' | 'pt';
   /** Media kind gate. 'photo' renders <picture>; 'video' renders <video>. */
   readonly kind: 'photo' | 'video';
   /** For kind='photo': required desktop widescreen sources (widths + heights in px). */
@@ -177,9 +177,10 @@ const largestMobile: SrcsetEntry | null =
     ? largestByWidth(photoInputs.mobileSrcset)
     : null;
 
-const SOURCE_LABEL: Readonly<Record<'en' | 'es', string>> = {
+const SOURCE_LABEL: Readonly<Record<'en' | 'es' | 'pt', string>> = {
   en: 'Source',
   es: 'Fuente',
+  pt: 'Fonte',
 };
 
 const altText: string = decorative ? '' : media.alt[locale];

@@ -20,25 +20,68 @@ const page = ABOUT_FEEDBACK;
 const facilityTotals = facilityStats();
 /* Who builds and maintains the site, and what else he has built. */
 const MAKER = {
-  heading: { en: 'Who builds this site', es: 'Quién hace este sitio' },
+  heading: { en: 'Who builds this site', es: 'Quién hace este sitio', pt: 'Quem faz este site' },
   body: {
     en: 'Franz Chandi designs and maintains this website. He is an Ecuadorian biologist who works on butterfly genomics and builds software for biodiversity research, from web tools to AI models that identify insects in photographs.',
     es: 'Franz Chandi diseña y mantiene este sitio web. Es biólogo ecuatoriano, trabaja en genómica de mariposas y desarrolla software para la investigación en biodiversidad, desde herramientas web hasta modelos de IA que identifican insectos en fotos.',
+    pt: 'Franz Chandi projeta e mantém este site. É biólogo equatoriano, trabalha com genômica de borboletas e desenvolve software para pesquisa em biodiversidade, de ferramentas web a modelos de IA que identificam insetos em fotografias.',
   },
-  offer: { en: 'Need a website or a data tool for your lab or project?', es: '¿Necesitas un sitio web o una herramienta de datos para tu laboratorio o proyecto?' },
+  offer: {
+    en: 'Need a website or a data tool for your lab or project?',
+    es: '¿Necesitas un sitio web o una herramienta de datos para tu laboratorio o proyecto?',
+    pt: 'Precisa de um site ou ferramenta de dados para o seu laboratório ou projeto?',
+  },
   email: 'franz.chandi@gmail.com',
   github: 'https://github.com/Fr4nzz',
-  workLabel: { en: 'Tools for Ithomiini research', es: 'Herramientas para la investigación de Ithomiini' },
+  workLabel: {
+    en: 'Tools for Ithomiini research',
+    es: 'Herramientas para la investigación de Ithomiini',
+    pt: 'Ferramentas para pesquisa com Ithomiini',
+  },
   work: [
-    { name: 'Wings Atlas', href: 'https://rapidspeciation.github.io/ithomiini_maps/', what: { en: 'Interactive map of more than 30,000 Ithomiini butterfly records', es: 'Mapa interactivo de más de 30.000 registros de mariposas Ithomiini' } },
-    { name: 'Wings Gallery', href: 'https://rapidspeciation.github.io/Shiny_Ikiam_Wings_Gallery/', what: { en: 'Wing photos of Ikiam specimens, with an AI that identifies species and subspecies', es: 'Fotos de alas de especímenes de Ikiam, con una IA que identifica especie y subespecie' } },
-    { name: 'AI Photo Processor', href: 'https://fr4nzz.github.io/rename_photos_AI/', what: { en: 'Renames specimen photos by reading the handwritten code on each envelope', es: 'Renombra fotos de especímenes leyendo el código escrito a mano en cada sobre' } },
-    { name: 'Database Manager', href: 'https://ithomiini-ikiam.com/', what: { en: 'Field, monitoring and insectary records, from a phone or a computer', es: 'Datos de campo, monitoreo e insectario, desde el celular o la computadora' } },
+    {
+      name: 'Wings Atlas',
+      href: 'https://rapidspeciation.github.io/ithomiini_maps/',
+      what: {
+        en: 'Interactive map of more than 30,000 Ithomiini butterfly records',
+        es: 'Mapa interactivo de más de 30.000 registros de mariposas Ithomiini',
+        pt: 'Mapa interativo com mais de 30.000 registros de borboletas Ithomiini',
+      },
+    },
+    {
+      name: 'Wings Gallery',
+      href: 'https://rapidspeciation.github.io/Shiny_Ikiam_Wings_Gallery/',
+      what: {
+        en: 'Wing photos of Ikiam specimens, with an AI that identifies species and subspecies',
+        es: 'Fotos de alas de especímenes de Ikiam, con una IA que identifica especie y subespecie',
+        pt: 'Fotos de asas de espécimes da Ikiam, com uma IA que identifica espécie e subespécie',
+      },
+    },
+    {
+      name: 'AI Photo Processor',
+      href: 'https://fr4nzz.github.io/rename_photos_AI/',
+      what: {
+        en: 'Renames specimen photos by reading the handwritten code on each envelope',
+        es: 'Renombra fotos de especímenes leyendo el código escrito a mano en cada sobre',
+        pt: 'Renomeia fotos de espécimes lendo o código manuscrito em cada envelope',
+      },
+    },
+    {
+      name: 'Database Manager',
+      href: 'https://ithomiini-ikiam.com/',
+      what: {
+        en: 'Field, monitoring and insectary records, from a phone or a computer',
+        es: 'Datos de campo, monitoreo e insectario, desde el celular o la computadora',
+        pt: 'Registros de campo, monitoramento e insetário, pelo celular ou computador',
+      },
+    },
   ],
 };
-const facilityIntro = locale === 'en'
-  ? `${facilityTotals.facilities} partner facilities in ${facilityTotals.countries} countries provide access to short-read and long-read sequencing, with local expertise for preparing and analysing genomic data.`
-  : `${facilityTotals.facilities} centros asociados en ${facilityTotals.countries} países ofrecen acceso a secuenciación de lecturas cortas y largas, junto con experiencia local para preparar y analizar datos genómicos.`;
+const facilityIntro = {
+  en: `${facilityTotals.facilities} partner facilities in ${facilityTotals.countries} countries provide access to short-read and long-read sequencing, with local expertise for preparing and analysing genomic data.`,
+  es: `${facilityTotals.facilities} centros asociados en ${facilityTotals.countries} países ofrecen acceso a secuenciación de lecturas cortas y largas, junto con experiencia local para preparar y analizar datos genómicos.`,
+  pt: `${facilityTotals.facilities} centros parceiros em ${facilityTotals.countries} países oferecem acesso a sequenciamento de leituras curtas e longas, com experiência local para preparar e analisar dados genômicos.`,
+}[locale];
 ---
 
 <Base locale={locale} title={t.about.metaTitle} description={t.about.metaDescription} page="/about">

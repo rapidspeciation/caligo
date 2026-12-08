@@ -12,10 +12,10 @@ interface Props {
 
 const { person, locale } = Astro.props;
 const ties = pick(person.regionalTies, locale).split(' / ');
-const regionalTiesLabel = locale === 'en' ? 'Regional ties' : 'Vínculos regionales';
+const regionalTiesLabel = { en: 'Regional ties', es: 'Vínculos regionales', pt: 'Vínculos regionais' }[locale];
 /* One label at every width: on a phone the row also holds institution
    and profile link, so it is more than the biography. */
-const moreLabel = locale === 'en' ? 'More about' : 'Más sobre';
+const moreLabel = { en: 'More about', es: 'Más sobre', pt: 'Mais sobre' }[locale];
 /* The external icon travels with the last word of the profile link. */
 const sourceLabel = pick(person.source.label, locale);
 const base = import.meta.env.BASE_URL;

@@ -15,7 +15,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = getDict(locale);
 const p = t.participate;
-const stepLabel = locale === 'es' ? 'Paso' : 'Step';
+const stepLabel = { en: 'Step', es: 'Paso', pt: 'Passo' }[locale];
 // One icon per thing people can bring, in the order of participate.audiences.items:
 // a question, an organism, expertise, infrastructure, training, a partnership.
 const wayIcons: readonly CardIconName[] = [

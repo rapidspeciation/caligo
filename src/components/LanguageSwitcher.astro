@@ -1,14 +1,17 @@
 ---
-import { getDict, switchLocalePath, LOCALES, type Locale } from '../i18n';
+import { getDict, switchLocalePath, localePath, LOCALES, type Locale } from '../i18n';
 
 interface Props {
   locale: Locale;
+  /** Point every choice at that language's home. For the 404 page, which has
+      no translated twin (/es/404/ and /pt/404/ do not exist). */
+  homeOnly?: boolean;
 }
-const { locale } = Astro.props;
+const { locale, homeOnly = false } = Astro.props;
 const t = getDict(locale);
 
-const SHORT: Record<Locale, string> = { en: 'EN', es: 'ES' };
-const FULL: Record<Locale, string> = { en: 'English', es: 'Español' };
+const SHORT: Record<Locale, string> = { en: 'EN', es: 'ES', pt: 'PT' };
+const FULL: Record<Locale, string> = { en: 'English', es: 'Español', pt: 'Português' };
 ---
 
 <div class="lang" role="group" aria-label={t.common.chooseLanguage}>
@@ -22,7 +25,7 @@ const FULL: Record<Locale, string> = { en: 'English', es: 'Español' };
       ) : (
         <a
           class="lang-item"
-          href={switchLocalePath(Astro.url.pathname, code)}
+          href={homeOnly ? localePath(code, '/') : switchLocalePath(Astro.url.pathname, code)}
           lang={code}
           hreflang={code}
           data-lang-choice={code}

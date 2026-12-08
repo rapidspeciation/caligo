@@ -1,16 +1,18 @@
-export const LOCALES = ['en', 'es'] as const;
+export const LOCALES = ['en', 'es', 'pt'] as const;
 export type Locale = (typeof LOCALES)[number];
 export const DEFAULT_LOCALE: Locale = 'en';
 
 export const LOCALE_LABELS: Record<Locale, string> = {
   en: 'English',
   es: 'Español',
+  pt: 'Português',
 };
 
 /** BCP-47 tags for <html lang> and hreflang. */
 export const LOCALE_LANG: Record<Locale, string> = {
   en: 'en',
   es: 'es',
+  pt: 'pt',
 };
 
 /**

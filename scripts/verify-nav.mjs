@@ -44,6 +44,7 @@ if (!existsSync(distRoot)) {
 const pages = [
   { path: 'dist/en/index.html', label: 'EN home' },
   { path: 'dist/es/index.html', label: 'ES home' },
+  { path: 'dist/pt/index.html', label: 'PT home' },
 ];
 
 const blockRe = (cls) =>
@@ -127,16 +128,16 @@ for (const { path, label } of pages) {
   }
 }
 
-// Both locales must offer the same set of pages, or one language is a
-// smaller site than the other.
-const [en, es] = [perLocale.get('EN home'), perLocale.get('ES home')];
-if (en && es) {
-  const strip = (rs) => rs.map((r) => r.replace(/\/(en|es)\//, '/')).sort();
-  const [a, b] = [strip(en), strip(es)];
-  if (a.join('|') !== b.join('|')) {
-    fail(`locale nav mismatch:\n    EN ${a.join(', ')}\n    ES ${b.join(', ')}`);
+// All locales must offer the same set of pages, or one language is a
+// smaller site than the others.
+const [en, es, pt] = [perLocale.get('EN home'), perLocale.get('ES home'), perLocale.get('PT home')];
+if (en && es && pt) {
+  const strip = (rs) => rs.map((r) => r.replace(/\/(en|es|pt)\//, '/')).sort();
+  const [a, b, c] = [strip(en), strip(es), strip(pt)];
+  if (a.join('|') !== b.join('|') || a.join('|') !== c.join('|')) {
+    fail(`locale nav mismatch:\n    EN ${a.join(', ')}\n    ES ${b.join(', ')}\n    PT ${c.join(', ')}`);
   } else {
-    pass('EN and ES navs offer the same routes');
+    pass('EN, ES and PT navs offer the same routes');
   }
 }
 

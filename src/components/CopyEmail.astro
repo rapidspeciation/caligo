@@ -3,17 +3,36 @@ import Icon from './Icon.astro';
 import { getDict, type Locale } from '../i18n';
 interface Props { locale: Locale; email?: string; class?: string }
 const { locale, email = getDict(locale).participate.contact.email, class: className } = Astro.props;
-const es = locale === 'es';
+const copyText = {
+  en: {
+    success: 'Email copied to clipboard.',
+    failure: 'Could not copy. Select the email and copy it manually.',
+    copy: `Copy ${email}`,
+    dismiss: 'Dismiss confirmation',
+  },
+  es: {
+    success: 'Correo copiado al portapapeles.',
+    failure: 'No se pudo copiar. Selecciona el correo y cópialo manualmente.',
+    copy: `Copiar ${email}`,
+    dismiss: 'Cerrar confirmación',
+  },
+  pt: {
+    success: 'E-mail copiado para a área de transferência.',
+    failure: 'Não foi possível copiar. Selecione o e-mail e copie-o manualmente.',
+    copy: `Copiar ${email}`,
+    dismiss: 'Fechar confirmação',
+  },
+}[locale];
 ---
-<div class="email-contact" data-copy-email data-email={email} data-success={es ? 'Correo copiado al portapapeles.' : 'Email copied to clipboard.'} data-failure={es ? 'No se pudo copiar. Selecciona el correo y cópialo manualmente.' : 'Could not copy. Select the email and copy it manually.'}>
+<div class="email-contact" data-copy-email data-email={email} data-success={copyText.success} data-failure={copyText.failure}>
   <span class="email-address">{email}</span>
-  <button class:list={['btn', 'email-copy-button', className]} type="button" hidden aria-label={es ? `Copiar ${email}` : `Copy ${email}`}>
+  <button class:list={['btn', 'email-copy-button', className]} type="button" hidden aria-label={copyText.copy}>
     <Icon name="copy" class="copy-idle" /><Icon name="check" class="copy-done" /><span>{email}</span>
   </button>
   <div class="email-toast" data-email-toast role="status" aria-live="polite" aria-atomic="true" hidden>
     <span class="toast-icon" aria-hidden="true"><Icon name="check" /></span>
     <span class="toast-content"><span data-email-message></span><span class="toast-email" data-email-fallback hidden>{email}</span></span>
-    <button class="toast-dismiss" data-email-dismiss type="button" aria-label={es ? 'Cerrar confirmación' : 'Dismiss confirmation'}><Icon name="close" /></button>
+    <button class="toast-dismiss" data-email-dismiss type="button" aria-label={copyText.dismiss}><Icon name="close" /></button>
   </div>
 </div>
 <script>

@@ -61,7 +61,8 @@ console.log('Content integrity checks\n');
 async function loadDicts() {
   const { en } = await importTs('src/i18n/en.ts', 'en');
   const { es } = await importTs('src/i18n/es.ts', 'es');
-  return { en, es };
+  const { pt } = await importTs('src/i18n/pt.ts', 'pt');
+  return { en, es, pt };
 }
 
 // Minimal loader: transpile-free by using a data: module after stripping TS bits.
@@ -81,12 +82,13 @@ async function importTs(rel, exportName) {
   return { [exportName]: mod[exportName] };
 }
 
-const { en, es } = await loadDicts();
+const { en, es, pt } = await loadDicts();
 
 // 1. Structural parity of the i18n dictionaries.
 const before = failures;
 shape(en, 'en', es, 'es');
-if (failures === before) pass('English and Spanish dictionaries have identical structure');
+shape(en, 'en', pt, 'pt');
+if (failures === before) pass('English, Spanish and Portuguese dictionaries have identical structure');
 
 const { pathToFileURL } = await import('node:url');
 const { registerHooks } = await import('node:module');
@@ -103,16 +105,16 @@ registerHooks({
 });
 const load = (rel) => import(pathToFileURL(resolve(root, rel)).href);
 
-// 2. Every bilingual field in the data files has both languages. A field is
-//    bilingual when it is an object with an `en` or an `es` key.
-const DATA_FILES = ['content', 'records', 'initiative', 'pilot-call', 'about-feedback', 'science-feedback', 'network-map', 'hackathon', 'local-pilots'];
+// 2. Every localized field in the data files has all three languages. A field is
+//    localized when it is an object with an `en`, `es` or `pt` key.
+const DATA_FILES = ['content', 'records', 'initiative', 'pilot-call', 'about-feedback', 'science-feedback', 'network-map', 'hackathon', 'local-pilots', 'members'];
 const oneSided = [];
 function bilingual(node, path) {
   if (Array.isArray(node)) return node.forEach((v, i) => bilingual(v, `${path}[${i}]`));
   if (!node || typeof node !== 'object') return;
-  if ('en' in node || 'es' in node) {
+  if ('en' in node || 'es' in node || 'pt' in node) {
     const filled = (v) => (typeof v === 'string' ? v.trim() !== '' : v != null);
-    if (!filled(node.en) || !filled(node.es)) oneSided.push(path);
+    if (!filled(node.en) || !filled(node.es) || !filled(node.pt)) oneSided.push(path);
   }
   for (const [k, v] of Object.entries(node)) bilingual(v, `${path}.${k}`);
 }
@@ -122,11 +124,11 @@ for (const name of DATA_FILES) {
   const mod = await load(`src/data/${name}.ts`);
   for (const [key, value] of Object.entries(mod)) if (typeof value !== 'function') bilingual(value, `${name}.${key}`);
 }
-if (oneSided.length) fail(`bilingual fields missing a language: ${oneSided.slice(0, 8).join(', ')}${oneSided.length > 8 ? ` and ${oneSided.length - 8} more` : ''}`);
-else pass('every bilingual field in the data files has English and Spanish');
+if (oneSided.length) fail(`localized fields missing a language: ${oneSided.slice(0, 8).join(', ')}${oneSided.length > 8 ? ` and ${oneSided.length - 8} more` : ''}`);
+else pass('every localized field in the data files has English, Spanish and Portuguese');
 
 // 3. Scientific sources.
-const allText = [...strings(en), ...strings(es), ...dataText].join('\n');
+const allText = [...strings(en), ...strings(es), ...strings(pt), ...dataText].join('\n');
 const recordsMod = await load('src/data/records.ts');
 const sourceIds = recordsMod.SOURCES.map((source) => source.id);
 const duplicateSourceIds = sourceIds.filter((id, index) => sourceIds.indexOf(id) !== index);
@@ -175,21 +177,26 @@ for (const name of DATA_FILES) {
   for (const value of Object.values(mod)) if (typeof value !== 'function') strings(value, dataStrings);
 }
 // Prose only: ids, slugs, paths and URLs have no spaces.
-const copy = [...strings(en), ...strings(es), ...dataStrings].filter((t) => /\s/.test(t));
+const copy = [...strings(en), ...strings(es), ...strings(pt), ...dataStrings].filter((t) => /\s/.test(t));
 const quote = (list) => list.slice(0, 5).map((t) => `"${t.slice(0, 70)}"`).join('; ');
 const emDashes = copy.filter((t) => t.includes('\u2014'));
 if (emDashes.length) fail(`em dash in copy: ${quote(emDashes)}`);
 else pass('no em dashes in the copy');
 const barePilot = copy.filter(
-  (t) => /\bpilots?\b(?!\s+projects?\b)/i.test(t.replace(/https?:\S+/g, '')) || /\bpilotos?\b/i.test(t.replace(/proyectos?\s+piloto\b/gi, '')),
+  (t) =>
+    /\bpilots?\b(?!\s+projects?\b)/i.test(t.replace(/https?:\S+/g, '')) ||
+    /\bpilotos?\b/i.test(t.replace(/(?:proyectos?|projetos?)\s+piloto\b/gi, '')),
 );
 if (barePilot.length) fail(`"pilot" without "project": ${quote(barePilot)}`);
-else pass('"pilot" always appears as "pilot project" / "proyecto piloto"');
+else pass('"pilot" always appears as "pilot project" / "proyecto piloto" / "projeto piloto"');
 
-// 7. No empty strings in either dictionary.
-const empty = strings(en).filter((t) => t.trim() === '').length + strings(es).filter((t) => t.trim() === '').length;
+// 7. No empty strings in any dictionary.
+const empty =
+  strings(en).filter((t) => t.trim() === '').length +
+  strings(es).filter((t) => t.trim() === '').length +
+  strings(pt).filter((t) => t.trim() === '').length;
 if (empty) fail(`${empty} empty string(s) in the dictionaries`);
-else pass('no empty strings in either dictionary');
+else pass('no empty strings in any dictionary');
 
 console.log('');
 if (failures) {

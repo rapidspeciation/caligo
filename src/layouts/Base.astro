@@ -38,14 +38,17 @@ const lang = LOCALE_LANG[locale];
 const altEn = new URL(switchLocalePath(Astro.url.pathname, 'en'), Astro.site).href;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const altEs = new URL(switchLocalePath(Astro.url.pathname, 'es'), Astro.site).href;
+const altPt = new URL(switchLocalePath(Astro.url.pathname, 'pt'), Astro.site).href;
 const socialImage = new URL(
   `${import.meta.env.BASE_URL}media/social/caligo-share-v2.png`,
   Astro.site,
 ).href;
-const socialImageAlt =
-  locale === 'es'
-    ? 'Emblema de Caligo, una mariposa con el mapa de América integrado en sus alas.'
-    : 'Caligo emblem, a butterfly with the map of the Americas integrated into its wings.';
+const socialImageAlt = {
+  en: 'Caligo emblem, a butterfly with the map of the Americas integrated into its wings.',
+  es: 'Emblema de Caligo, una mariposa con el mapa de América integrado en sus alas.',
+  pt: 'Emblema da Caligo, uma borboleta com o mapa das Américas integrado em suas asas.',
+}[locale];
+const ogLocale = { en: 'en_GB', es: 'es_ES', pt: 'pt_BR' }[locale];
 
 // The pre-paint script needs a minimal, safe payload — palette + mode
 // whitelists and the theme-color hex map. Serialise here (frontmatter runs
@@ -144,6 +147,7 @@ const ssrThemeColor = MODE_COLORS[DEFAULT_PALETTE][DEFAULT_MODE];
         <link rel="canonical" href={canonical} />
         <link rel="alternate" hreflang="en" href={altEn} />
         <link rel="alternate" hreflang="es" href={altEs} />
+        <link rel="alternate" hreflang="pt" href={altPt} />
         <link rel="alternate" hreflang="x-default" href={altEn} />
       </>
     )}
@@ -158,7 +162,7 @@ const ssrThemeColor = MODE_COLORS[DEFAULT_PALETTE][DEFAULT_MODE];
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:locale" content={locale === 'es' ? 'es_ES' : 'en_GB'} />
+    <meta property="og:locale" content={ogLocale} />
     <meta property="og:image" content={socialImage} />
     <meta property="og:image:secure_url" content={socialImage} />
     <meta property="og:image:type" content="image/png" />
@@ -238,7 +242,7 @@ const ssrThemeColor = MODE_COLORS[DEFAULT_PALETTE][DEFAULT_MODE];
         var restoreQueued = false;
 
         function localePathSuffix(pathname) {
-          return pathname.replace(/^(?:\/caligo)?\/(?:(?:en|es)\/)?/, '/');
+          return pathname.replace(/^(?:\/caligo)?\/(?:(?:en|es|pt)\/)?/, '/');
         }
 
         function nearestSectionAbove() {
@@ -621,10 +625,12 @@ const ssrThemeColor = MODE_COLORS[DEFAULT_PALETTE][DEFAULT_MODE];
   </head>
   <body>
     <a class="skip-link" href="#main">{t.common.skipToContent}</a>
-    {page !== '/funding' && <FundingBanner locale={locale} />}
+    {/* The 404 page (one file for every language) carries no banners: they
+        would stay in English on a Spanish or Portuguese missing address. */}
+    {page !== '/funding' && page !== '/404' && <FundingBanner locale={locale} />}
     {/* The hackathon's registration, on every page except Home, which
         features it right under the hero, and its own page. */}
-    {page !== '/' && page !== HACKATHON_PAGE && (
+    {page !== '/' && page !== HACKATHON_PAGE && page !== '/404' && (
       <FundingBanner
         locale={locale}
         id="hackathon-2027"

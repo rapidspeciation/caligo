@@ -23,14 +23,14 @@ interface Props {
 }
 const { locale } = Astro.props;
 
-const label = locale === 'es' ? 'Tema' : 'Theme';
-const paletteHeading = locale === 'es' ? 'Paleta' : 'Palette';
-const modeHeading = locale === 'es' ? 'Modo' : 'Mode';
-const modeDark = locale === 'es' ? 'Oscuro' : 'Dark';
-const modeLight = locale === 'es' ? 'Claro' : 'Light';
+const label = { en: 'Theme', es: 'Tema', pt: 'Tema' }[locale];
+const paletteHeading = { en: 'Palette', es: 'Paleta', pt: 'Paleta' }[locale];
+const modeHeading = { en: 'Mode', es: 'Modo', pt: 'Modo' }[locale];
+const modeDark = { en: 'Dark', es: 'Oscuro', pt: 'Escuro' }[locale];
+const modeLight = { en: 'Light', es: 'Claro', pt: 'Claro' }[locale];
 
-const nameOf = (id: PaletteId) => (locale === 'es' ? PALETTES[id].nameEs : PALETTES[id].nameEn);
-const descOf = (id: PaletteId) => (locale === 'es' ? PALETTES[id].descEs : PALETTES[id].descEn);
+const nameOf = (id: PaletteId) => (locale === 'es' ? PALETTES[id].nameEs : locale === 'pt' ? PALETTES[id].namePt : PALETTES[id].nameEn);
+const descOf = (id: PaletteId) => (locale === 'es' ? PALETTES[id].descEs : locale === 'pt' ? PALETTES[id].descPt : PALETTES[id].descEn);
 
 // Serialise the MODE_COLORS map for the runtime script — same pattern as
 // Base.astro. The whitelist arrays are inferred from PALETTES keys client-side.

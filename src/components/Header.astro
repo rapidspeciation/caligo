@@ -71,7 +71,7 @@ const isCurrent = (path: string) => path === page;
     </nav>
 
     <div class="header-tools">
-      <LanguageSwitcher locale={locale} />
+      <LanguageSwitcher locale={locale} homeOnly={page === '/404'} />
       <ThemeToggle locale={locale} />
       <button
         class="menu-btn"

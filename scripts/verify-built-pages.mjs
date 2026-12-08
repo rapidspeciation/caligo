@@ -53,7 +53,7 @@ for (const file of pages) {
   if (h1 !== 1) problems.h1.push(`${page} has ${h1}`);
 
   const lang = html.match(/<html[^>]*\slang="([^"]+)"/)?.[1] ?? '';
-  const expected = page.startsWith('es/') ? 'es' : 'en';
+  const expected = page.startsWith('es/') ? 'es' : page.startsWith('pt/') ? 'pt' : 'en';
   if (!lang.startsWith(expected)) problems.lang.push(`${page} says "${lang}"`);
 
   const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
@@ -80,7 +80,7 @@ for (const file of pages) {
   });
 
   const assets = [...new Set([...html.matchAll(/(?:href|src)="([^"#?]+\.(?:css|js))"/g)].map((m) => m[1]))];
-  const base = html.match(/<link rel="canonical" href="https?:\/\/[^/]+(\/[^"]*?)(?:en|es)\//)?.[1] ?? '/';
+  const base = html.match(/<link rel="canonical" href="https?:\/\/[^/]+(\/[^"]*?)(?:en|es|pt)\//)?.[1] ?? '/';
   const assetBytes = assets
     .map((href) => resolve(dist, href.startsWith(base) ? href.slice(base.length) : href.replace(/^\//, '')))
     .filter(existsSync)
