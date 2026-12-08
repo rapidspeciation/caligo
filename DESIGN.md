@@ -151,7 +151,7 @@ Inspired by Bartosz Ciechanowski (a sentence sets up one control; the figure its
 
 Shared rules, for `TierDiagram` and `FissionExplainer`:
 
-- One panel layout (`.explorable-*` in `global.css`): a prompt phrased as a question, one native control, one result line with a reserved height (two lines; three in the fission explainer), and a round Replay button at the right of the prompt. Nothing changes height when the reader interacts.
+- One panel layout (`.explorable-*` in `global.css`): a prompt phrased as a question, one native control, one result line with a reserved height (two lines; four to five in the fission explainer depending on width), and a round Replay button at the right of the prompt (in the fission explainer, stacked under the karyotype on narrow screens, it sits on the panel's dashed divider so the prompt has the full width). Nothing changes height when the reader interacts.
 - The autoplay drives the figure's own control, so the reader sees which control caused the change. It plays each time the figure scrolls back into view until the reader touches a control; from then on the figure stays as they left it. Replay restores the default and plays again.
 - After the autoplay, one ring spreads once from the control ("your turn"). It never repeats.
 - Small rewards, once each: the butterfly flaps when it is identified or its genome is complete; the chromosomes pop when the last gap closes. No loops, no confetti, no sound.

@@ -330,11 +330,27 @@ const data = {
     margin-inline: auto;
     overflow: visible;
   }
+  /* Stacked under the karyotype, the Replay pill sits on the panel's dashed
+     divider, so the prompt has the full width on a phone. A legend shrinks
+     to its text unless told to fill the row. */
+  .fission-panel { padding-top: 1.6rem; }
+  .fission-panel :global(.explorable-replay) { top: calc(-1rem - 1px); background: var(--stage); }
+  .fission-mode legend { width: 100%; padding: 0; margin-bottom: 0.45rem; }
+  /* Reserve the tallest result at each width so switching modes never jumps.
+     Side-by-side panels at 36rem+ are narrow enough for Portuguese to wrap to
+     four lines, so keep 4lh there rather than dropping back to 3lh. */
+  .fission-panel :global(.explorable-result) { min-height: 5lh; }
+  @container (min-width: 18rem) {
+    .fission-panel :global(.explorable-result) { min-height: 4lh; }
+  }
   /* Karyotype left, questions and result right, once there is room. */
   @container (min-width: 36rem) {
     .fission-grid { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr); gap: 1.5rem; align-items: center; }
     .fission-panel { padding-top: 0; padding-left: 1.5rem; border-top: 0; border-left: 1px dashed var(--surface-border-strong); }
     .fission-panel :global(.explorable-replay) { top: -0.15rem; }
+    /* Beside the karyotype the pill sits at the prompt's right again, so the
+       prompt keeps clear of it: the width of Replay or Repetir plus a gap. */
+    .fission-mode legend { padding-inline-end: 6.5rem; }
   }
   /* Pieces are redrawn by the script, so these rules are global, scoped
      by the figure's own class instead. */
@@ -350,8 +366,6 @@ const data = {
   .fs-count { font-family: var(--font-display); font-size: 16px; font-weight: 600; fill: var(--text-strong); }
   @keyframes fs-lose { from { transform: rotate(0deg); opacity: 0.2; } to { transform: rotate(var(--tilt, 0deg)); opacity: 1; } }
 
-  /* The longest result runs to three lines; reserve them so nothing jumps. */
-  .fission-panel :global(.explorable-result) { min-height: 3lh; }
   .fission-mode {
     display: grid;
     gap: 0.45rem;
@@ -360,9 +374,6 @@ const data = {
     border: 0;
     min-width: 0;
   }
-  /* Keep the prompt's right padding: the Replay pill sits there. A legend
-     shrinks to its text unless told to fill the row. */
-  .fission-mode legend { width: 100%; padding-block: 0; padding-inline: 0 7.75rem; margin-bottom: 0.45rem; }
   /* Each answer carries the mark it draws on the chromosomes. */
   .fission-key { flex: none; width: 0.7rem; height: 1.5rem; }
   .fission-key rect { fill: var(--accent); }
