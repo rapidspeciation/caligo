@@ -60,6 +60,9 @@ const t = getDict(locale);
   :global([data-mode='light']) .theme-toggle :global(.icon-sun) {
     display: none;
   }
+  @media (min-width: 68rem) and (pointer: fine) {
+    .theme-toggle { width: 36px; height: 36px; }
+  }
 </style>
 
 <script>

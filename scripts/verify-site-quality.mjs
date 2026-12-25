@@ -4,7 +4,15 @@ import { createServer } from 'node:http';
 import { readFileSync, statSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, extname, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
-import { chromium } from '/home/franz/.local/share/agent-tools/node_modules/playwright/index.mjs';
+async function loadChromium() {
+  for (const name of [process.env.PLAYWRIGHT_MODULE,'playwright',
+    '/home/franz/.local/share/agent-tools/node_modules/playwright/index.mjs'].filter(Boolean)) {
+    try { return (await import(name)).chromium; }
+    catch (error) { if (error.code!=='ERR_MODULE_NOT_FOUND') throw error; }
+  }
+  throw Error('Install playwright and Chromium or set PLAYWRIGHT_MODULE to the Playwright module path.');
+}
+const chromium=await loadChromium();
 
 const { values: args } = parseArgs({ options: {
   json: { type: 'string' }, md: { type: 'string' },
@@ -90,7 +98,8 @@ function installMetrics() {
       const left = r.left-outset('Left'), top = r.top-outset('Top');
       const right = r.right+outset('Right'), bottom = r.bottom+outset('Bottom');
       return { selector:selector(el), label:(el.innerText || el.ariaLabel || el.value || '').trim().replace(/\s+/g,' ').slice(0,55),
-        primary: !el.matches('a') || el.matches('header a,nav a,.btn,.card-link,.text-link,.hero-event,.hero-text-link,.funding-banner-link,[data-lightbox],[data-card],[data-lang-choice],[role=button],dialog a'),
+        primary: !el.matches('a') || !el.closest('p,figcaption,.hero-media-credit,.citation-list') ||
+          el.matches('.person-source,.cell-website a,.footer-links a') || el.matches('header a,nav a,.btn,.card-link,.text-link,.hero-event,.hero-text-link,.funding-banner-link,[data-lightbox],[data-card],[data-lang-choice],[role=button],dialog a'),
         minimum:el.matches('.btn:not(.btn--ghost)') ? 48 : 44,
         target, left, top, right, bottom, rawWidth:r.width, rawHeight:r.height,
         width:right-left, height:bottom-top };
@@ -171,6 +180,7 @@ function installMetrics() {
       }
       if (el.matches(controls+',label:has(input),[data-card],.lang')) {
         const borders = new Set();
+        if (el.matches('.lang') && parseFloat(cs.outlineWidth)) borders.add(cs.outlineColor);
         for (const side of ['Top','Right','Bottom','Left']) {
           if (parseFloat(cs['border'+side+'Width'])) borders.add(cs['border'+side+'Color']);
         }
@@ -219,8 +229,9 @@ function installMetrics() {
 async function inspectControls(root, state, withContrast = true) {
   if ([360,390].includes(current.width)) {
     const boxes = await root.evaluate(el=>window.metrics.touch(el));
+    const {width:viewportWidth,height:viewportHeight,...context}=current;
     for (const box of boxes) {
-      targets.push({...current,state,...box});
+      targets.push({...context,viewportWidth,viewportHeight,state,...box});
       if (box.primary) {
         const size = Math.min(box.width,box.height);
         record('touch',size<box.minimum?'fail':size<48?'warn':'pass',{state,...box});
@@ -249,18 +260,50 @@ async function images(root) {
       return {selector:window.metrics.selector(el), src:el.currentSrc || el.src,
         width:r.width,height:r.height,naturalWidth:el.naturalWidth,naturalHeight:el.naturalHeight,
         loaded:el.complete && el.naturalWidth>0,
-        alt:!!el.alt.trim() || (el.getAttribute('alt')==='' && !!el.closest('[aria-hidden=true],[role=presentation]'))};
+        alt:!!el.alt.trim() || el.getAttribute('alt')===''};
     });
   });
+}
+// currentSrc identifies the file. naturalWidth already accounts for srcset density.
+const dimensions = new Map();
+function encodedSize(file) {
+  if (dimensions.has(file)) return dimensions.get(file);
+  const b = readFileSync(file);
+  function read() {
+    if (b.toString('ascii',1,4)==='PNG') return [b.readUInt32BE(16),b.readUInt32BE(20)];
+    if (b.toString('ascii',8,12)==='WEBP') {
+      switch (b.toString('ascii',12,16)) {
+        case 'VP8 ': return [b.readUInt16LE(26)&16383,b.readUInt16LE(28)&16383];
+        case 'VP8L': return [1+(b.readUInt32LE(21)&16383),1+((b.readUInt32LE(21)>>14)&16383)];
+        case 'VP8X': return [1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)];
+      }
+    }
+    if (b.toString('ascii',4,8)==='ftyp') {
+      const i=b.indexOf('ispe');
+      if (i>=0) return [b.readUInt32BE(i+8),b.readUInt32BE(i+12)];
+    }
+    if (b.readUInt16BE(0)===0xffd8) {
+      for (let i=2; i+8<b.length && b[i]===255; i+=2+b.readUInt16BE(i+2)) {
+        const marker=b[i+1];
+        if (marker>=0xc0 && marker<=0xcf && ![0xc4,0xc8,0xcc].includes(marker))
+          return [b.readUInt16BE(i+7),b.readUInt16BE(i+5)];
+      }
+    }
+    throw Error('Unknown image header: '+file);
+  }
+  const size=read();
+  dimensions.set(file,size);
+  return size;
 }
 function auditImages(list, origin, weight, download=false) {
   for (const img of list) {
     img.src = img.src.replace(origin,'');
     const file = fileFor(img.src.split(/[?#]/)[0]);
     img.bytes = file ? statSync(file).size : 0;
-    test('image',img.loaded && img.alt,img);
+    if (file) [img.encodedWidth,img.encodedHeight]=encodedSize(file);
+    test('image',!!file && img.loaded && img.alt,img);
     if (weight) {
-      const oversized = img.naturalWidth>2.5*img.width && img.bytes>60*1024;
+      const oversized = img.encodedWidth>2.5*img.width && img.bytes>60*1024;
       test(download?'lightbox download':'image weight',
         img.bytes<=400*1024 && (download || (!oversized && img.bytes<=200*1024)),{...img,oversized});
       if (oversized || img.bytes>200*1024)
@@ -280,7 +323,7 @@ async function bandwidth(page) {
   const initial = resources.filter(r=>!r.prefetch);
   const bytes=sum(initial), idle=sum(resources.filter(r=>r.prefetch));
   const code=sum(initial.filter(r=>/\.(js|css|html)$|\/$/.test(r.path)));
-  assets.push({...current,bytes,idle,code,resources});
+  assets.push({dpr:1,...current,bytes,idle,code,resources});
   test('page weight',bytes>0 && bytes<=800*1024,{bytes,idle,files:initial.length});
   test('code weight',code>0 && code<=90*1024,{code});
   test('idle language prefetch',idle===0,{idle});
@@ -297,6 +340,8 @@ async function focusTest(page) {
     stops++;
     test('focus',stop.indicated,stop.selector);
   }
+  // Traversal wraps to the skip link. Restore the unfocused page before resizing.
+  await page.evaluate(()=>document.activeElement?.blur());
   test('tab traversal',stops>0,stops);
 }
 
@@ -389,18 +434,29 @@ async function interact(page, menuOnly=false) {
       });
       test('replay hit area',hits.every(Boolean),hits);
     }
-    const steps=await diagram.locator('[data-step]').all();
-    for (const [i,step] of steps.entries()) {
+    const steps=await diagram.locator('button[data-step]').all();
+    test('assembly steps',steps.length===4,steps.length);
+    if (steps.length!==4) continue;
+    const captions=await diagram.locator('.tier-results > span').allTextContents();
+    const count={en:'21 chromosomes',es:'21 cromosomas',pt:'21 cromossomos'}[current.route.split('/')[1]];
+    async function atStep(i) {
+      const caption=await diagram.locator('[data-result]').textContent();
+      return await steps[i].getAttribute('aria-pressed')==='true' &&
+        await diagram.locator('[data-step][aria-pressed=true]').count()===1 &&
+        await diagram.getAttribute('data-stage')===['reads','overlap','join',null][i] &&
+        caption.trim()!=='' && caption===captions[i===3 ? 4 : i] &&
+        await diagram.locator('[data-count]').textContent()===(i===3 ? count : '');
+    }
+    for (const i of [0,1,2,3,0]) {
       await change('assembly step '+(i+1),diagram,async()=>{
-        await step.click();
-        return await step.getAttribute('aria-pressed')==='true' &&
-          await diagram.locator('[aria-pressed=true]').count()===1 &&
-          !!(await diagram.locator('[data-result]').innerText()).trim();
+        const before=await diagram.locator('[data-result]').textContent();
+        await steps[i].click();
+        return await atStep(i) && before!==await diagram.locator('[data-result]').textContent();
       },true);
     }
     await change('assembly replay',diagram,async()=>{
       await diagram.locator('[data-replay]').click();
-      return await steps.at(-1).getAttribute('aria-pressed')==='true';
+      return atStep(3);
     },true);
   }
   await fission(page.locator('body'), '[data-fission]:not(details [data-fission])');
@@ -477,6 +533,35 @@ async function redirects(browser,origin) {
     } catch { record('redirect','fail',{locale,saved,url:page.url()}); }
     finally { await page.close(); }
   }
+}
+
+async function routerCheck(browser,origin) {
+  current={route:'/en/science/'};
+  const page=await browser.newPage({reducedMotion:'reduce'});
+  watch(page);
+  try {
+    await page.goto(origin+current.route);
+    const cdp=await page.context().newCDPSession(page);
+    async function listeners(expression) {
+      const {result}=await cdp.send('Runtime.evaluate',{expression});
+      const {listeners}=await cdp.send('DOMDebugger.getEventListeners',{objectId:result.objectId,depth:0});
+      return type=>listeners.filter(l=>l.type===type).length;
+    }
+    let baseline;
+    for (let i=0;i<8;i++) {
+      const route=i%2 ? '/en/science/' : '/en/projects/';
+      await page.evaluate(path=>new Promise(resolve=>{
+        document.addEventListener('astro:page-load',()=>resolve(true),{once:true});
+        document.querySelector('.primary-nav a[href="'+path+'"]').click();
+      }),route);
+      if (!i) continue;
+      const doc=await listeners('document'), win=await listeners('window');
+      const counts={keydown:doc('keydown'),resize:win('resize'),pageLoad:doc('astro:page-load')};
+      baseline ??= counts;
+      test('router listeners',page.url()===origin+route && JSON.stringify(counts)===JSON.stringify(baseline),
+        {route,hop:i-1,counts});
+    }
+  } finally { await page.close(); }
 }
 
 function links(origin) {
@@ -574,7 +659,7 @@ function markdown(totals) {
     const rows=checks.filter(c=>c.route===r);
     return [r,rows.filter(c=>c.check==='overflow').length,...Object.values(tally(rows))];
   }));
-  table('Page weight',['Route','Mode','Initial','Code','Idle','Additional lazy images'],assets.map(a=>[a.route,a.theme,a.bytes,a.code,a.idle,a.lazy?.reduce((n,i)=>n+i.bytes,0)]));
+  table('Page weight at 390 px (bytes)',['Route','Mode','DPR','Initial','Code','Idle','Additional lazy images'],assets.map(a=>[a.route,a.theme,a.dpr,a.bytes,a.code,a.idle,a.lazy?.reduce((n,i)=>n+i.bytes,0)]));
   table('On-demand originals',['Route','Path','Bytes'],groups['lightbox download']?.map(c=>[c.route,c.detail.src,c.detail.bytes]) ?? []);
   const where=c=>[c.route,c.theme,c.width,c.status];
   const head=['Route','Mode','Width','Result'];
@@ -601,6 +686,14 @@ try {
   const origin='http://127.0.0.1:'+server.address().port;
   browser=await chromium.launch({headless:true});
   await redirects(browser,origin);
+  await routerCheck(browser,origin);
+  current={route:'/en/',theme:'light',width:390,height:844,dpr:3};
+  const phone=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:3,
+    hasTouch:true,colorScheme:'light',reducedMotion:'reduce'});
+  try {
+    await phone.goto(origin+current.route);
+    await bandwidth(phone);
+  } finally { await phone.close(); }
   for (const route of routes) {
     console.log(route);
     for (const theme of ['light','dark']) for (const sizes of [mobile,desktop])

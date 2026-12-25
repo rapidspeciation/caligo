@@ -175,8 +175,14 @@ const base = import.meta.env.BASE_URL;
   .footer-links a[aria-current='page'] { color: var(--link); }
   .footer-email { display: inline-flex; align-items: center; gap: 0.4em; }
   .footer-email :global(svg) { flex: none; width: 1em; height: 1em; }
-  @media (pointer: coarse) {
-    .footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
+  @media (max-width: 48rem), (pointer: coarse) {
+    .footer-links a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 44px;
+      min-inline-size: 44px;
+    }
   }
 
   @media (min-width: 46rem) {

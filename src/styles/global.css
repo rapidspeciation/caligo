@@ -776,8 +776,8 @@ a.card-link:is(:hover, :active) { transform: none; }
   border-top: 1px dashed var(--surface-border-strong);
 }
 .explorable-panel[hidden] { display: none; }
+.fission-panel .explorable-prompt { min-height: 2.25rem; }
 .explorable-prompt {
-  min-height: 2.25rem;
   display: block;
   margin: 0;
   padding: 0 7.75rem 0 0;

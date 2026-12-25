@@ -42,8 +42,8 @@ const FULL: Record<Locale, string> = { en: 'English', es: 'Español', pt: 'Portu
   .lang {
     display: inline-flex;
     align-items: center;
-    padding: 2px;
-    border: 1px solid var(--control-edge);
+    outline: 1px solid var(--control-edge);
+    outline-offset: -1px;
     border-radius: var(--radius);
     background: color-mix(in oklab, var(--bg-panel) 55%, transparent);
   }
@@ -51,14 +51,14 @@ const FULL: Record<Locale, string> = { en: 'English', es: 'Español', pt: 'Portu
     display: inline-grid;
     place-items: center;
     min-width: 44px;
-    height: 44px;
+    min-height: 44px;
     padding-inline: 0.5rem;
     font-size: 0.78rem;
     font-weight: 600;
     letter-spacing: 0.03em;
     color: var(--text-muted);
     text-decoration: none;
-    border-radius: calc(var(--radius) - 3px);
+    border-radius: var(--radius);
     transition: color var(--transition), background var(--transition);
   }
   .lang-item:hover {
@@ -71,6 +71,9 @@ const FULL: Record<Locale, string> = { en: 'English', es: 'Español', pt: 'Portu
     view-transition-name: lang-current;
   }
   .lang-item:active { transform: translateY(1px); }
+  @media (min-width: 68rem) and (pointer: fine) {
+    .lang-item { min-width: 36px; min-height: 36px; }
+  }
 </style>
 
 <script>
