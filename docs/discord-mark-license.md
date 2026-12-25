@@ -3,7 +3,7 @@
 This directory holds official third-party brand marks vendored locally so we
 do not depend on a JavaScript icon package for one or two logos.
 
-## `discord-mark.svg`
+## Discord mark
 
 Discord's official brand symbol, obtained from the [Simple Icons](https://simpleicons.org/)
 open-source icon set (a widely-used mirror of official brand SVGs). Simple
@@ -14,7 +14,7 @@ while each mark remains the trademark of its owner.
 - Origin: Discord's official brand assets (<https://discord.com/branding>)
 - Trademark: **Discord™** is a trademark of Discord Inc.
 - Simple Icons package licence: CC0-1.0 <https://creativecommons.org/publicdomain/zero/1.0/>
-- Local use: rendered as an inline SVG-slot icon inside `DiscordCTA.astro`.
+- Local use: rendered as an inline SVG-slot icon inside `DiscordButton.astro`.
   Rendered with `aria-hidden="true"` so the accessible name comes from
   surrounding link/button text ("Join the Caligo Discord" / "Unirse al
   Discord de Caligo") — never from an alt attribute we invent.
