@@ -47,6 +47,8 @@ const t = getDict(locale);
 
 <script is:inline>
   (function () {
+    if (window.__caligoFigureLightbox) return;
+    window.__caligoFigureLightbox = true;
     function init() {
       var dialog = document.querySelector('[data-lightbox-dialog]');
       if (!dialog || dialog.dataset.ready === '1' || typeof dialog.showModal !== 'function') return;
@@ -196,7 +198,11 @@ const t = getDict(locale);
         trigger = null;
       });
       img.addEventListener('load', function () { if (dialog.open) fit(); });
-      window.addEventListener('resize', function () { if (dialog.open) fit(); });
+      function onResize() { if (dialog.open) fit(); }
+      window.addEventListener('resize', onResize);
+      document.addEventListener('astro:before-swap', function () {
+        window.removeEventListener('resize', onResize);
+      }, { once: true });
       /* Keep Tab inside the figure's controls instead of the browser's. */
       dialog.addEventListener('keydown', function (event) {
         if (event.key !== 'Tab') return;
@@ -237,7 +243,7 @@ const t = getDict(locale);
     --lightbox-margin: clamp(0.5rem, 2vw, 1.5rem);
     --lightbox-pad: clamp(0.5rem, 1.5vw, var(--space-m));
     --lightbox-gap: var(--space-xs);
-    --lightbox-btn: 2.25rem;
+    --lightbox-btn: 44px;
     /* Room left for the image once margins, padding, the head row, the
        caption and the gaps between them are taken. */
     --lightbox-avail-w: calc(100vw - 2 * var(--lightbox-margin) - 2 * var(--lightbox-pad) - 2px);
@@ -305,7 +311,7 @@ const t = getDict(locale);
   }
   .lightbox-zoom {
     padding: 0.3rem 0.85rem 0.3rem 0.7rem;
-    border: 1px solid var(--hairline-strong);
+    border: 1px solid var(--control-edge);
     border-radius: 999px;
     background: var(--bg-panel);
     color: var(--text-strong);
@@ -384,16 +390,12 @@ const t = getDict(locale);
     width: var(--lightbox-btn);
     height: var(--lightbox-btn);
     padding: 0;
-    border: 1px solid var(--hairline-strong);
+    border: 1px solid var(--control-edge);
     border-radius: 50%;
     background: var(--bg-panel);
     color: var(--text-strong);
     cursor: pointer;
   }
-  /* A 44 px touch target around the visible buttons. */
-  .lightbox-close::before { content: ''; position: absolute; inset: -0.25rem; }
-  .lightbox-zoom { position: relative; }
-  .lightbox-zoom::before { content: ''; position: absolute; inset: -0.25rem 0; }
   .lightbox-close:hover,
   .lightbox-zoom:hover { border-color: var(--accent); color: var(--accent-strong); }
   .lightbox-original:hover { color: var(--link-hover); }

@@ -1,7 +1,5 @@
 ---
-import '@fontsource-variable/inter';
-import '@fontsource-variable/space-grotesk';
-import '@fontsource-variable/jetbrains-mono';
+import '../styles/fonts.css';
 // The two fonts every page draws its first screen with, fetched early.
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import groteskLatin from '@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2?url';
@@ -368,6 +366,7 @@ const ssrThemeColor = MODE_COLORS[DEFAULT_PALETTE][DEFAULT_MODE];
           if (!marks.length) return;
           /* Redraw each time the number comes back into view; reset only
              once it has left the viewport completely. */
+          document.addEventListener('astro:before-swap', function () { io.disconnect(); }, { once: true });
           var io = new IntersectionObserver(function (entries) {
             entries.forEach(function (e) {
               if (e.intersectionRatio >= 0.9) {
@@ -392,6 +391,7 @@ const ssrThemeColor = MODE_COLORS[DEFAULT_PALETTE][DEFAULT_MODE];
           if (!touch || !('IntersectionObserver' in window)) return;
           /* A card taller than the screen would stay lifted the whole time
              it is being read, so those are left alone. */
+          document.addEventListener('astro:before-swap', function () { io.disconnect(); }, { once: true });
           var io = new IntersectionObserver(function (entries) {
             entries.forEach(function (e) {
               e.target.classList.toggle('is-near', e.isIntersecting && e.boundingClientRect.height < window.innerHeight * 0.9);
@@ -557,6 +557,8 @@ const ssrThemeColor = MODE_COLORS[DEFAULT_PALETTE][DEFAULT_MODE];
          attribute remains the source of truth; JS only keeps it present long
          enough to animate a close in engines without ::details-content. */
       (function () {
+        if (window.__caligoDisclosures) return;
+        window.__caligoDisclosures = true;
         function setupDisclosures() {
           var reduce = false;
           try { reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) {}

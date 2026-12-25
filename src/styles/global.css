@@ -435,7 +435,7 @@ kbd,
 /* The faintest text needs a little more light on a dark card than on the page. */
 :where([data-mode='dark']) .ink-card { --text-faint: #9d907f; }
 @media (pointer: coarse) {
-  .btn { min-height: 44px; }
+  .btn { min-height: 48px; }
 }
 /* Filled (pastel) cards in a row take their fill by position, the way the
    outlines do: sun, leaf, sky, rose. Use `.ink-card--fill`; a filled card
@@ -777,6 +777,7 @@ a.card-link:is(:hover, :active) { transform: none; }
 }
 .explorable-panel[hidden] { display: none; }
 .explorable-prompt {
+  min-height: 2.25rem;
   display: block;
   margin: 0;
   padding: 0 7.75rem 0 0;
@@ -799,7 +800,7 @@ a.card-link:is(:hover, :active) { transform: none; }
   gap: 0.35rem;
   height: 2rem;
   padding: 0 0.7rem 0 0.55rem;
-  border: 1.5px solid var(--surface-border-strong);
+  border: 1.5px solid var(--control-edge);
   border-radius: 999px;
   background: transparent;
   color: var(--text-muted);
@@ -864,9 +865,9 @@ a.card-link:is(:hover, :active) { transform: none; }
   display: flex;
   align-items: center;
   gap: 0.6rem;
-  min-height: 2.5rem;
+  min-height: 44px;
   padding: 0.4rem 0.8rem;
-  border: 1.5px solid var(--surface-border-strong);
+  border: 1.5px solid var(--control-edge);
   border-radius: 0.75rem;
   color: var(--text-muted);
   font-size: var(--step--1);

@@ -353,7 +353,12 @@ const caption =
       </div>
     )}
     {kind === 'reference'
-      ? <output class="explorable-result" data-result></output>
+      ? <div class="explorable-result tier-results">
+          <output data-result></output>
+          {[explore.reference.reads, explore.reference.overlap, explore.reference.join,
+            explore.reference.chrom, explore.reference.whole].map(html =>
+              <span aria-hidden="true" set:html={html} />)}
+        </div>
       : <p class="explorable-result" set:html={caption} />}
     {kind === 'reference' ? (
       <button type="button" class="explorable-replay" data-replay aria-label={tiers.replay} title={tiers.replay}>
@@ -392,6 +397,11 @@ const caption =
       timers.add(t);
     };
     const cancel = () => { timers.forEach((t) => window.clearTimeout(t)); timers.clear(); };
+    let observer: IntersectionObserver | undefined;
+    document.addEventListener('astro:before-swap', () => {
+      observer?.disconnect();
+      cancel();
+    }, { once: true });
     const on = (el: Element | null | undefined, state = true) => el?.classList.toggle('is-on', state);
 
     /* ---------- Tiers 1 and 2: the finished picture, replayed on demand ---------- */
@@ -562,7 +572,7 @@ const caption =
       // mostly visible, and re-arm once it has left the viewport completely.
       prepare();
       let shown = false;
-      new IntersectionObserver((entries) => {
+      observer = new IntersectionObserver((entries) => {
         for (const entry of entries) {
           if (entry.intersectionRatio >= 0.55 && !shown) {
             shown = true;
@@ -571,7 +581,8 @@ const caption =
             shown = false;
           }
         }
-      }, { threshold: [0, 0.55] }).observe(figure);
+      }, { threshold: [0, 0.55] });
+      observer.observe(figure);
     }
   });
   document.addEventListener('astro:page-load', init);
@@ -708,8 +719,12 @@ const caption =
   .tier-key-item b { font: 700 0.95rem/1 var(--font-mono); color: var(--text-strong); }
   .tier-key-item--differ b { color: var(--accent); }
   .tier-steps { column-gap: 0.6rem; }
-  /* Each step is a button: pressing it holds the figure on that step. */
+  /* Size one grid row to the tallest caption at the current width. */
+  .tier-results { display: grid; }
+  .tier-results > * { grid-area: 1 / 1; }
+  .tier-results > span { visibility: hidden; }
   .tier-step {
+    min-height: 44px;
     padding: 0.15rem 0.3rem 0.15rem 0;
     border: 0;
     background: none;

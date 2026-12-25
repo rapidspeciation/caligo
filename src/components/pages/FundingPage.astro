@@ -98,11 +98,10 @@ const closed = isCallClosed();
     .past-call:only-child h3 { margin-bottom: 0; }
   }
   .funding-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-xl); margin-top: var(--space-m); }
-  .funding-summary { display: grid; align-self: start; align-content: start; justify-items: start; gap: var(--space-s); }
+  .funding-summary { padding: clamp(1.25rem, 2.6vw, 2rem); display: grid; align-self: start; align-content: start; justify-items: start; gap: var(--space-s); }
   /* A closing aside in fine print, not an action. */
   .funding-share { font-style: italic; }
   .funding-about { display: grid; gap: var(--space-s); margin-top: var(--space-xs); padding-top: var(--space-s); border-top: 1px solid var(--hairline); }
-  .funding-summary { padding: clamp(1.25rem, 2.6vw, 2rem); }
   .funding-covered { margin: 0; font-weight: 600; color: var(--text-strong); }
   .funding-covered[hidden] { display: none; }
   .funding-deadline { display: grid; gap: 0.15rem; padding-block: var(--space-xs) 0; }

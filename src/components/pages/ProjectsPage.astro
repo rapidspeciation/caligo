@@ -248,12 +248,12 @@ const callClosed = isCallClosed();
   /* Structure, icons and titles come from `.rule-list--icons` (global.css). */
   .pilot-reasons { margin-block: var(--space-m); }
   .pilot-reasons p { margin-top: var(--space-xs); }
-  .pilots { scroll-margin-top: var(--scroll-margin-top); }
   .proposed-title { margin: var(--space-xl) 0 var(--space-xs); scroll-margin-top: var(--scroll-margin-top); }
   /* With no call open the local band follows the header rule directly: one line, not two. */
   .pilot-introduction[hidden] + :global(.local-pilots) { border-top: 0; }
 
   .pilots {
+    scroll-margin-top: var(--scroll-margin-top);
     list-style: none;
     padding: 0;
     margin: var(--space-m) 0 var(--space-xl);
@@ -388,8 +388,8 @@ const callClosed = isCallClosed();
     gap: 0.15rem;
     align-content: start;
   }
-  .pilot-field-value { line-height: 1.55; }
   .pilot-field-value {
+    line-height: 1.55;
     max-width: var(--measure);
   }
   /* The background is a plain row closing the card, not a box inside it. */

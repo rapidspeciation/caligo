@@ -99,9 +99,8 @@ const manyPlaces = (s: string) => /;| (?:and|y|e) (?:Universidad|Instituto|Centr
   .local-head { display: grid; gap: var(--space-2xs); margin-bottom: var(--space-m); }
   .local-head > * { margin: 0; }
   .local-lead { max-width: var(--measure); }
-  .local-jump { justify-self: start; padding-block: 0.35rem; font-size: var(--step--1); font-weight: 600; }
+  .local-jump { min-height: 44px; justify-self: start; padding-block: 0.35rem; font-size: var(--step--1); font-weight: 600; }
   .local-jump :global(svg) { width: 1rem; height: 1rem; }
-  @media (pointer: coarse) { .local-jump { min-height: 44px; display: inline-flex; align-items: center; } }
   .local-jump:hover :global(svg) { transform: translateY(3px); }
 
   .local-list {

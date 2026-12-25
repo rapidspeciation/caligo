@@ -247,12 +247,13 @@ const desktopSrcset = [
     z-index: 2;
     min-height: inherit;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     padding-block: clamp(2rem,6vh,4rem) clamp(2.5rem,8vh,5rem);
   }
   .hero-overlay-inner { width: min(100% - 2.5rem, var(--container-wide)); }
   .hero-copy {
     max-width: 40rem;
+    padding-bottom: 1rem;
     margin-left: auto;
     color: #F6F7F3;
   }
@@ -261,6 +262,7 @@ const desktopSrcset = [
      photograph's dark field without competing with the rust button. */
   .hero-event {
     display: inline-flex;
+    min-height: 44px;
     align-items: center;
     gap: 0.5rem;
     max-width: 100%;
@@ -295,10 +297,10 @@ const desktopSrcset = [
   .hero-title {
     margin-top: var(--space-s);
     font-family: var(--font-display);
-    font-size: clamp(1.85rem, 3.3vw, 3.25rem);
-    font-weight: 560;
+    font-size: clamp(2.2rem, 3.9vw, 4.25rem);
+    font-weight: 460;
     line-height: 1.08;
-    letter-spacing: -0.02em;
+    letter-spacing: -.045em;
     color: #F6F7F3;
     max-width: 24ch;
     text-wrap: balance;
@@ -316,19 +318,23 @@ const desktopSrcset = [
     margin-top: var(--space-l);
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-s);
+    gap: .75rem;
+    flex-direction: column;
+    align-items: flex-start;
   }
   /* Reading on: two quieter links, a step lighter than the button and set
      a little apart from it. */
   .hero-more {
     display: grid;
+    align-content: center;
     justify-items: start;
-    gap: 0.45rem;
-    margin-top: 1rem;
+    gap: 0;
   }
   /* Text in one column, the arrow in its own fixed column beside the first
      line, so a label that wraps on a phone stays a tidy block. */
   .hero-text-link {
+    min-height: 44px;
+    align-content: center;
     display: grid;
     grid-template-columns: minmax(0, auto) 1em;
     column-gap: 0.4em;
@@ -365,7 +371,7 @@ const desktopSrcset = [
     bottom: 0.75rem;
     right: clamp(1rem, 3vw, 1.6rem);
     margin: 0;
-    max-width: 44ch;
+    max-width: 48ch;
     text-align: right;
     font-size: 0.75rem;
     line-height: 1.4;
@@ -422,10 +428,10 @@ const desktopSrcset = [
     }
     .hero-overlay {
       min-height: auto;
-      align-items: flex-start;
-      padding-block: 0 1rem;
+      padding-block: 0 .5rem;
     }
     .hero-copy {
+      padding-block: .75rem 1.25rem;
       max-width: 100%;
       margin-left: 0;
     }
@@ -435,8 +441,7 @@ const desktopSrcset = [
     }
     .hero-title {
       margin-top: 0.55rem;
-      max-width: 20ch;
-      font-size: clamp(1.75rem, 7.2vw, 2.15rem);
+      font-size: clamp(2rem, 5vw, 3rem);
       line-height: 1.06;
       text-wrap: pretty;
     }
@@ -450,11 +455,9 @@ const desktopSrcset = [
       margin-top: 1.1rem;
       display: grid;
       grid-template-columns: 1fr;
-      gap: 0.55rem;
     }
     .hero-actions .btn {
       width: 100%;
-      min-height: 2.8rem;
       justify-content: space-between;
       padding: 0.7rem 1rem;
       font-size: 0.9rem;
@@ -464,7 +467,6 @@ const desktopSrcset = [
       inset: auto;
       margin: 0;
       padding: 0 1rem 0.85rem;
-      max-width: none;
       text-align: left;
       font-size: 0.72rem;
       line-height: 1.4;
@@ -507,7 +509,8 @@ const desktopSrcset = [
 
   /* ---- H6 Participate + brand close ---- */
   .section--close {
-    background: var(--bg-inset);
+    border-top: 1px solid var(--hairline);
+    background: var(--bg);
   }
   .close-layout {
     display: block;
@@ -526,20 +529,12 @@ const desktopSrcset = [
     gap: var(--space-m);
   }
 
-  .hero-title { font-size: clamp(2.2rem, 3.9vw, 4.25rem); font-weight: 460; letter-spacing: -.045em; }
   .hero-title em { display: block; margin-top: .18em; font-family: Georgia, 'Times New Roman', serif; font-weight: 400; letter-spacing: -.035em; line-height: 1.08; }
-  .hero-overlay { align-items: center; }
-  .hero-copy { padding-bottom: 1rem; }
-  .hero-actions { gap: .75rem; }
-  /* The hero keeps its own quiet buttons: no ink outline or hard shadow
-     over the photograph. */
   /* The hero keeps its own quiet button: a pill without the hard shadow
      over the photograph. It still lifts under the pointer. */
-  .hero-actions { flex-direction: column; align-items: flex-start; }
-  .hero-actions .btn { border-width: 1px; box-shadow: none; }
+  .hero-actions .btn { min-height: 48px; border-width: 1px; box-shadow: none; }
   .hero-actions .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,0.35); }
   .hero-actions .btn:active { transform: none; box-shadow: none; }
-  .hero-attribution { max-width: 48ch; }
   .intro-layout { display: grid; grid-template-columns: 1fr; }
   .intro-copy > * + * { margin-top: var(--space-m); }
   .intro-copy h2 { max-width: 25ch; }
@@ -556,9 +551,7 @@ const desktopSrcset = [
   }
   .intro-head h2 { max-width: 25ch; }
   .intro-link { margin-top: var(--space-s); }
-  .section--close { border-top: 1px solid var(--hairline); background: var(--bg); }
   .close-copy h2 { max-width: 25ch; }
-  @media (max-width: 60rem) { .hero-title { font-size: clamp(2rem, 5vw, 3rem); max-width: 24ch; } .hero-copy { padding-block: 1.25rem; } .hero-overlay { padding-bottom: .5rem; } }
   @media (max-width: 48rem) { .intro-layout { grid-template-columns: 1fr; gap: 2rem; } }
   /* Phone home: the leadership list and the activity timeline are the
      longest stacks on the page. Same content, tighter cards. */

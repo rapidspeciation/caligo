@@ -129,6 +129,7 @@
   --container: 75rem;
   --container-wide: 82rem;
   --container-narrow: 44rem;
+  --control-edge: color-mix(in oklch, var(--text) 68%, var(--bg));
   --radius-xs: 4px;
   --radius: 7px;
   --radius-lg: 12px;

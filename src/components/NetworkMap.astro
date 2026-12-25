@@ -237,10 +237,14 @@ const eventMarks = events.map((e) => {
 
 <script is:inline>
   (function () {
+    if (window.__caligoNetworkMap) return;
+    window.__caligoNetworkMap = true;
     function bind() {
       document.querySelectorAll('[data-network-map]').forEach(function (root) {
         if (root.dataset.bound) return;
         root.dataset.bound = '1';
+        var timer;
+        document.addEventListener('astro:before-swap', function () { clearTimeout(timer); }, { once: true });
         function set(id, on) {
           var marks = root.querySelectorAll('[data-site="' + id + '"]');
           marks.forEach(function (el) {
@@ -255,7 +259,12 @@ const eventMarks = events.map((e) => {
           ['mouseenter', 'focus'].forEach(function (t) { el.addEventListener(t, function () { set(id, true); }); });
           ['mouseleave', 'blur'].forEach(function (t) { el.addEventListener(t, function () { set(id, false); }); });
           // Touch: a tap lights the pair for a moment.
-          el.addEventListener('touchstart', function () { set(id, true); window.setTimeout(function () { set(id, false); }, 1600); }, { passive: true });
+          el.addEventListener('touchstart', function () {
+            clearTimeout(timer);
+            root.querySelectorAll('.is-active').forEach(function (mark) { mark.classList.remove('is-active'); });
+            set(id, true);
+            timer = window.setTimeout(function () { set(id, false); }, 1600);
+          }, { passive: true });
         });
       });
     }

@@ -34,7 +34,7 @@
    ──────────────────────────────────────────────────────────────────── */
 .disclosure {
   --disclosure-border: var(--hairline);
-  --disclosure-radius: var(--radius-sm, 6px);
+  --disclosure-radius: var(--radius);
   --disclosure-pad-y: var(--space-xs);
   --disclosure-pad-x: var(--space-s);
   --disclosure-motion-duration: 200ms;
@@ -66,11 +66,11 @@
 }
 
 .disclosure-summary:active {
-  background: var(--surface-hover, color-mix(in oklab, currentColor 4%, transparent));
+  background: var(--bg-panel-hover);
 }
 @media (hover: hover) {
   .disclosure-summary:hover {
-    background: var(--surface-hover, color-mix(in oklab, currentColor 4%, transparent));
+    background: var(--bg-panel-hover);
     color: var(--text-strong);
   }
 }
@@ -112,7 +112,7 @@
    ──────────────────────────────────────────────────────────────────── */
 .disclosure-body {
   padding: var(--space-s) var(--disclosure-pad-x) var(--space-m);
-  color: var(--text-body);
+  color: var(--text);
 }
 
 /*

@@ -12,6 +12,7 @@
  * until the deadline, then a "registration closed" note. Copy and dates live
  * in `data/hackathon.ts`.
  */
+import { srcsetFor } from '../data/image-variants';
 import Icon from './Icon.astro';
 import ArrowText from './ArrowText.astro';
 import HackathonAction from './HackathonAction.astro';
@@ -92,16 +93,19 @@ const srcset = HACKATHON_FLYER.srcset.filter((s) => s.width >= 720).map((s) => `
         data-lightbox
         data-caption={c.flyerCaption}
       >
-        <img
-          src={`${base}${HACKATHON_FLYER.srcset[1].path}`}
-          srcset={srcset}
-          sizes="(min-width: 52rem) 25rem, 24rem"
-          alt={c.flyerAlt}
-          width={HACKATHON_FLYER.width}
-          height={HACKATHON_FLYER.height}
-          loading={home ? 'lazy' : 'eager'}
-          decoding="async"
-        />
+        <picture>
+          <source type="image/webp" srcset={srcsetFor(HACKATHON_FLYER.full, HACKATHON_FLYER.width, base)} sizes="(min-width: 52rem) 25rem, 24rem" />
+          <img
+            src={`${base}${HACKATHON_FLYER.srcset[1].path}`}
+            srcset={srcset}
+            sizes="(min-width: 52rem) 25rem, 24rem"
+            alt={c.flyerAlt}
+            width={HACKATHON_FLYER.width}
+            height={HACKATHON_FLYER.height}
+            loading={home ? 'lazy' : 'eager'}
+            decoding="async"
+          />
+        </picture>
         <span class="hackathon-zoom" aria-hidden="true"><Icon name="zoom-in" /></span>
       </a>
     </article>
@@ -156,7 +160,7 @@ const srcset = HACKATHON_FLYER.srcset.filter((s) => s.width >= 720).map((s) => `
   .hackathon-points strong { color: var(--text-strong); font-weight: 600; }
 
   .hackathon-more { margin: 0; font-weight: 600; }
-  .hackathon-more .text-link { display: inline; }
+  .hackathon-more .text-link { display: inline-block; min-height: 44px; padding-block: .65rem; }
   .hackathon-intro { display: grid; gap: var(--space-xs); padding-top: var(--space-s); border-top: 1px solid var(--hairline); }
   .hackathon-intro p { margin: 0; max-width: var(--measure); }
   .hackathon-intro .text-link { display: inline; }
