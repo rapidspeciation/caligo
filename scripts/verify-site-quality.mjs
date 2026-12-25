@@ -5,8 +5,10 @@ import { readFileSync, statSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, extname, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 async function loadChromium() {
-  for (const name of [process.env.PLAYWRIGHT_MODULE,'playwright',
-    '/home/franz/.local/share/agent-tools/node_modules/playwright/index.mjs'].filter(Boolean)) {
+  const override = process.env.PLAYWRIGHT_MODULE;
+  if (override) return (await import(override)).chromium;
+  for (const name of ['playwright',
+    '/home/franz/.local/share/agent-tools/node_modules/playwright/index.mjs']) {
     try { return (await import(name)).chromium; }
     catch (error) { if (error.code!=='ERR_MODULE_NOT_FOUND') throw error; }
   }
@@ -550,10 +552,15 @@ async function routerCheck(browser,origin) {
     let baseline;
     for (let i=0;i<8;i++) {
       const route=i%2 ? '/en/science/' : '/en/projects/';
-      await page.evaluate(path=>new Promise(resolve=>{
-        document.addEventListener('astro:page-load',()=>resolve(true),{once:true});
-        document.querySelector('.primary-nav a[href="'+path+'"]').click();
+      const loaded=await page.evaluate(path=>new Promise(resolve=>{
+        const timer=setTimeout(()=>resolve(false),5000);
+        document.addEventListener('astro:page-load',()=>{clearTimeout(timer);resolve(true);},{once:true});
+        document.querySelector('.primary-nav a[href="'+path+'"]')?.click();
       }),route);
+      if (!loaded) {
+        record('router listeners','fail',{route,hop:i,reason:'navigation timeout'});
+        break;
+      }
       if (!i) continue;
       const doc=await listeners('document'), win=await listeners('window');
       const counts={keydown:doc('keydown'),resize:win('resize'),pageLoad:doc('astro:page-load')};
@@ -631,6 +638,22 @@ async function runPage(browser,origin,route,theme,sizes) {
         await interact(page);
       if (w===390 || w===1366 || w===360) {
         await inspectControls(page.locator('body'),'initial',w!==360);
+        if (w===390) {
+          const gutter=await page.evaluate(()=>{
+            const brand=document.querySelector('header .brand')?.getBoundingClientRect();
+            const container=document.querySelector('main .container, main .container-wide, footer .container');
+            const cRect=container?.getBoundingClientRect();
+            const contentLeft=cRect ? cRect.left + parseFloat(getComputedStyle(container).paddingLeft) : null;
+            return brand && contentLeft!==null ? {brandLeft:brand.left,contentLeft,delta:Math.abs(brand.left-contentLeft)} : null;
+          });
+          if (gutter) test('header gutter',gutter.delta<=1,gutter);
+        }
+        if (w===1366) {
+          const navWidths=await page.evaluate(()=>[...document.querySelectorAll('.primary-nav a')]
+            .filter(window.metrics.visible)
+            .map(a=>({label:a.textContent.trim(),width:a.getBoundingClientRect().width})));
+          for (const item of navWidths) test('desktop nav width',item.width>=44,item);
+        }
         if (route.startsWith('/en/') && w!==360) await focusTest(page);
         if (theme==='light') await interact(page,w===360 && !route.endsWith('/science/'));
       }
