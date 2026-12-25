@@ -12,6 +12,7 @@
     "astro": "astro",
     "check": "astro check",
     "test": "node scripts/check-content.mjs && node scripts/verify-contrast.mjs && node scripts/verify-social-meta.mjs",
+    "test:quality": "node scripts/verify-site-quality.mjs",
     "test:nav": "node scripts/verify-nav.mjs && node scripts/verify-internal-links.mjs && node scripts/verify-built-pages.mjs"
   },
   "dependencies": {
