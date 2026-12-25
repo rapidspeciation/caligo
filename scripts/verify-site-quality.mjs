@@ -1,4 +1,5 @@
 // Post-build gate. Use --report-only for a baseline, --strict to reject warnings too.
+import { gzipSync } from 'node:zlib';
 import { createServer } from 'node:http';
 import { readFileSync, statSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, extname, resolve, sep } from 'node:path';
@@ -32,8 +33,12 @@ function fileFor(path) {
 const server = createServer((req, res) => {
   const file = fileFor(new URL(req.url, 'http://localhost').pathname);
   if (!file) return res.writeHead(404, {'Content-Type': mime.html}).end(readFileSync(resolve(dist,'404.html')));
-  res.writeHead(200, {'Content-Type': mime[extname(file).slice(1)] || 'application/octet-stream'});
-  res.end(readFileSync(file));
+  const ext = extname(file).slice(1);
+  const body = readFileSync(file);
+  const compress = ['html','css','js','svg','json'].includes(ext);
+  if (compress) res.setHeader('Content-Encoding','gzip');
+  res.writeHead(200, {'Content-Type': mime[ext] || 'application/octet-stream'});
+  res.end(compress ? gzipSync(body) : body);
 });
 
 const checks = [], assets = [], targets = [], pages = new Map();
@@ -73,11 +78,30 @@ function installMetrics() {
     return el;
   }
   function touch(root) {
-    return all(controls,root).filter(el => visible(surface(el)) && !el.matches(':disabled,[aria-disabled=true]')).map(el => {
-      const r = surface(el).getBoundingClientRect();
+    const items = all(controls,root).filter(el => visible(surface(el)) && !el.matches(':disabled,[aria-disabled=true]')).map(el => {
+      const target = surface(el);
+      const r = target.getBoundingClientRect();
+      const pseudo = getComputedStyle(target,'::before');
+      const style = getComputedStyle(target);
+      // Negative absolute insets start at the padding edge, inside the border.
+      const outset = side => pseudo.position==='absolute' && pseudo.content!=='none' &&
+        pseudo.pointerEvents!=='none' && style.position!=='static'
+        ? Math.max(0, -parseFloat(pseudo[side.toLowerCase()]) - parseFloat(style['border'+side+'Width'])) || 0 : 0;
+      const left = r.left-outset('Left'), top = r.top-outset('Top');
+      const right = r.right+outset('Right'), bottom = r.bottom+outset('Bottom');
       return { selector:selector(el), label:(el.innerText || el.ariaLabel || el.value || '').trim().replace(/\s+/g,' ').slice(0,55),
         primary: !el.matches('a') || el.matches('header a,nav a,.btn,.card-link,.text-link,.hero-event,.hero-text-link,.funding-banner-link,[data-lightbox],[data-card],[data-lang-choice],[role=button],dialog a'),
-        width:r.width, height:r.height };
+        minimum:el.matches('.btn:not(.btn--ghost)') ? 48 : 44,
+        target, left, top, right, bottom, rawWidth:r.width, rawHeight:r.height,
+        width:right-left, height:bottom-top };
+    });
+    return items.map(({target,...box},i) => {
+      // Cover links and summaries deliberately delegate to their enclosing card.
+      const overlaps = items.slice(i+1).filter(b=>box.primary && b.primary &&
+        !target.contains(b.target) && !b.target.contains(target) &&
+        Math.min(box.right,b.right)-Math.max(box.left,b.left) > .2 &&
+        Math.min(box.bottom,b.bottom)-Math.max(box.top,b.top) > .2).map(b=>b.selector);
+      return {...box,overlaps};
     });
   }
   const canvas = document.createElement('canvas');
@@ -100,7 +124,7 @@ function installMetrics() {
     return .2126*r+.7152*g+.0722*b;
   }
   function contrast(root) {
-    const findings = [], counts = {text:0, edge:0, complex:0};
+    const findings = [], edges = [], counts = {text:0, edge:0, complex:0};
     function measure(el, kind, color, min) {
       // Composite each translucent layer twice, with and without the foreground.
       let fg = rgb(color), bg = [0,0,0,0];
@@ -130,8 +154,13 @@ function installMetrics() {
       const [lo,hi] = [luminance(front),luminance(back)].sort((a,b)=>a-b);
       const ratio = (hi+.05)/(lo+.05);
       counts[kind]++;
-      if (ratio < min) findings.push({kind, selector:selector(el), fg:front.map(Math.round),
-        bg:back.map(Math.round), ratio:+ratio.toFixed(4), min});
+      if (kind==='edge' || ratio < min) {
+        const sample = {kind, selector:selector(el), fg:front.map(Math.round),
+          bg:back.map(Math.round), ratio:+ratio.toFixed(4), min};
+        if (kind==='edge') edges.push(sample);
+        else findings.push(sample);
+        return sample;
+      }
     }
     for (const el of all('*',root)) {
       if (!(el instanceof HTMLElement) || !visible(el) || el.closest(':disabled,[aria-disabled=true]')) continue;
@@ -140,17 +169,25 @@ function installMetrics() {
         const large = parseFloat(cs.fontSize) >= (Number(cs.fontWeight)>=700 ? 18.667 : 24);
         measure(el,'text',cs.color,large ? 3 : 4.5);
       }
-      if (el.matches(controls+',label:has(input),[data-card]')) {
+      if (el.matches(controls+',label:has(input),[data-card],.lang')) {
         const borders = new Set();
         for (const side of ['Top','Right','Bottom','Left']) {
           if (parseFloat(cs['border'+side+'Width'])) borders.add(cs['border'+side+'Color']);
         }
-        for (const color of borders) measure(el,'edge',color,3);
-        if (!borders.size && el.matches('button,input,select,.btn') && rgb(cs.backgroundColor)[3])
-          measure(el,'edge',cs.backgroundColor,3);
+        // Cards, image frames, separators and text-link underlines are decorative.
+        const control = el.matches('button,input,select,.btn,label:has(input),.lang,.mobile-nav a,.hero-event');
+        const samples = [...borders].map(color=>measure(el,'edge',color,3)).filter(Boolean);
+        for (const sample of samples) sample.role = control ? 'border' : 'decorative';
+        if (control && rgb(cs.backgroundColor)[3]) {
+          const fill = measure(el,'edge',cs.backgroundColor,3);
+          if (fill) { fill.role='fill'; samples.push(fill); }
+        }
+        // A contrasting solid fill can define the boundary even with a quiet stroke.
+        if (control && samples.length && samples.every(sample=>sample.ratio<3))
+          findings.push(...samples);
       }
     }
-    return {counts,findings};
+    return {counts,findings,edges};
   }
   const focus = el => {
     const cs=getComputedStyle(el);
@@ -184,14 +221,18 @@ async function inspectControls(root, state, withContrast = true) {
     const boxes = await root.evaluate(el=>window.metrics.touch(el));
     for (const box of boxes) {
       targets.push({...current,state,...box});
-      if (box.primary) record('touch',box.height<44?'fail':box.height<48?'warn':'pass',{state,...box});
+      if (box.primary) {
+        const size = Math.min(box.width,box.height);
+        record('touch',size<box.minimum?'fail':size<48?'warn':'pass',{state,...box});
+        test('overlap',!box.overlaps.length,{state,selector:box.selector,overlaps:box.overlaps});
+      }
     }
   }
   if (!withContrast) return;
-  const {counts,findings} = await root.evaluate(el=>window.metrics.contrast(el));
+  const {counts,findings,edges} = await root.evaluate(el=>window.metrics.contrast(el));
   for (const kind of ['text','edge']) {
     const failures = findings.filter(f=>f.kind===kind);
-    record(kind, failures.length?'fail':'pass',{state, measured:counts[kind], failures});
+    record(kind, failures.length?'fail':'pass',{state, measured:counts[kind], samples:kind==='edge'?edges:undefined, failures});
   }
   if (counts.complex) record('complex background','warn',{state,unmeasured:counts.complex});
 }
@@ -208,11 +249,11 @@ async function images(root) {
       return {selector:window.metrics.selector(el), src:el.currentSrc || el.src,
         width:r.width,height:r.height,naturalWidth:el.naturalWidth,naturalHeight:el.naturalHeight,
         loaded:el.complete && el.naturalWidth>0,
-        alt:!!el.alt.trim() || (el.getAttribute('alt')==='' && el.matches('[aria-hidden=true],[role=presentation]'))};
+        alt:!!el.alt.trim() || (el.getAttribute('alt')==='' && !!el.closest('[aria-hidden=true],[role=presentation]'))};
     });
   });
 }
-function auditImages(list, origin, weight) {
+function auditImages(list, origin, weight, download=false) {
   for (const img of list) {
     img.src = img.src.replace(origin,'');
     const file = fileFor(img.src.split(/[?#]/)[0]);
@@ -220,22 +261,29 @@ function auditImages(list, origin, weight) {
     test('image',img.loaded && img.alt,img);
     if (weight) {
       const oversized = img.naturalWidth>2.5*img.width && img.bytes>60*1024;
-      test('image weight',!oversized && img.bytes<=200*1024,{...img,oversized});
+      test(download?'lightbox download':'image weight',
+        img.bytes<=400*1024 && (download || (!oversized && img.bytes<=200*1024)),{...img,oversized});
+      if (oversized || img.bytes>200*1024)
+        record('large image','warn',{...img,oversized,download});
     }
   }
 }
-async function bandwidth(page, list) {
-  // Include idle language prefetches in the same snapshot as eager images.
+async function bandwidth(page) {
+  // Snapshot the cold load before the audit forces lazy images to decode.
   await page.waitForLoadState('networkidle', {timeout:10000});
-  const paths = await page.evaluate(()=>[location.href,...performance.getEntriesByType('resource').map(r=>r.name)]
-    .filter(url=>url.startsWith(location.origin+'/')).map(url=>new URL(url).pathname));
-  const resources = [...new Set([...paths,...list.map(i=>i.src.split(/[?#]/)[0])])].sort().map(path=>{
-    const file=fileFor(path);
-    return {path,bytes:file ? statSync(file).size : 0};
-  });
-  const bytes=resources.reduce((n,r)=>n+r.bytes,0);
-  assets.push({...current,bytes,resources});
-  test('page weight',bytes<=800*1024,{bytes,files:resources.length});
+  const resources = await page.evaluate(()=>performance.getEntries()
+    .filter(r=>['navigation','resource'].includes(r.entryType) && r.name.startsWith(location.origin+'/'))
+    .map(r=>({path:new URL(r.name).pathname, bytes:r.encodedBodySize, raw:r.decodedBodySize,
+      prefetch:r.entryType==='resource' && (new URL(r.name).pathname.endsWith('/') ||
+        [...document.querySelectorAll('link[rel=prefetch]')].some(link=>link.href===r.name))})));
+  const sum = list=>list.reduce((n,r)=>n+r.bytes,0);
+  const initial = resources.filter(r=>!r.prefetch);
+  const bytes=sum(initial), idle=sum(resources.filter(r=>r.prefetch));
+  const code=sum(initial.filter(r=>/\.(js|css|html)$|\/$/.test(r.path)));
+  assets.push({...current,bytes,idle,code,resources});
+  test('page weight',bytes>0 && bytes<=800*1024,{bytes,idle,files:initial.length});
+  test('code weight',code>0 && code<=90*1024,{code});
+  test('idle language prefetch',idle===0,{idle});
 }
 async function focusTest(page) {
   await page.evaluate(()=>window.metrics.startFocus());
@@ -253,6 +301,7 @@ async function focusTest(page) {
 }
 
 async function interact(page, menuOnly=false) {
+  const ranges = new Map();
   const heights = el=>[el.getBoundingClientRect().height, document.documentElement.scrollHeight];
   async function change(name, root, action, stable=false) {
     try {
@@ -260,7 +309,15 @@ async function interact(page, menuOnly=false) {
       const ok = await action();
       const after = await root.evaluate(heights);
       const container = after[0]-before[0], documentDelta = after[1]-before[1];
-      test('interaction',ok && !(stable && (Math.abs(container)>1 || Math.abs(documentDelta)>1)),
+      const diagram = /^(assembly|fission) /.test(name);
+      if (diagram) {
+        const range = ranges.get(root) ?? [before[0],before[0]];
+        range[0]=Math.min(range[0],after[0]);
+        range[1]=Math.max(range[1],after[0]);
+        ranges.set(root,range);
+        test('diagram spread',range[1]-range[0]<=.2,{name,spread:range[1]-range[0]});
+      }
+      test('interaction',ok && !(stable && (Math.abs(container)>(diagram ? .2 : 1) || Math.abs(documentDelta)>1)),
         {name,container,documentDelta,before,after});
     } catch (e) { record('interaction','fail',{name,error:e.message.slice(0,500)}); }
   }
@@ -322,6 +379,16 @@ async function interact(page, menuOnly=false) {
     }
   }
   for (const diagram of await page.locator('[data-tier-diagram][data-kind=reference]').all()) {
+    if (current.width<=430) {
+      // Confirm the measured pseudo-element actually receives taps outside the pill.
+      const replay = diagram.locator('[data-replay]');
+      await replay.evaluate(el=>el.scrollIntoView({block:'center'}));
+      const hits = await replay.evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        return [-21.5,21.5].map(dy=>el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2+dy)));
+      });
+      test('replay hit area',hits.every(Boolean),hits);
+    }
     const steps=await diagram.locator('[data-step]').all();
     for (const [i,step] of steps.entries()) {
       await change('assembly step '+(i+1),diagram,async()=>{
@@ -375,7 +442,7 @@ async function interact(page, menuOnly=false) {
         const loaded=await dialog.locator('img').evaluate(async el=>{await el.decode();return el.naturalWidth>0;});
         if (close==='Escape') {
           await inspectControls(dialog,'lightbox '+i);
-          auditImages(await images(dialog),new URL(page.url()).origin,current.width===390);
+          auditImages(await images(dialog),new URL(page.url()).origin,current.width===390,true);
         }
         return loaded && await page.evaluate(()=>getComputedStyle(document.documentElement).overflowY==='hidden');
       });
@@ -458,9 +525,15 @@ async function runPage(browser,origin,route,theme,sizes) {
         await new Promise(requestAnimationFrame);
         await new Promise(requestAnimationFrame);
       });
+      if (w===390) await bandwidth(page);
       const list=await images(page.locator('body'));
       auditImages(list,origin,w===390);
-      if (w===390) await bandwidth(page,list);
+      if (w===390) {
+        const asset=assets.at(-1);
+        const initial=new Set(asset.resources.map(r=>r.path));
+        asset.lazy=[...new Map(list.filter(i=>!initial.has(i.src)).map(i=>[i.src,i.bytes]))]
+          .map(([path,bytes])=>({path,bytes}));
+      }
       const overflow=await page.evaluate(()=>window.metrics.overflow());
       test('overflow',overflow.width<=w,overflow);
       const info=await page.evaluate(()=>({lang:document.documentElement.lang,mode:document.documentElement.dataset.mode,
@@ -469,10 +542,12 @@ async function runPage(browser,origin,route,theme,sizes) {
       test('lang',info.lang===(route==='/404.html'?'en':route.slice(1,3)),info.lang);
       test('h1',info.headings===1,info.headings);
       test('em dash',!info.dashes,info.dashes);
+      if ([320,430].includes(w) && theme==='light' && route.endsWith('/science/'))
+        await interact(page);
       if (w===390 || w===1366 || w===360) {
         await inspectControls(page.locator('body'),'initial',w!==360);
         if (route.startsWith('/en/') && w!==360) await focusTest(page);
-        if (theme==='light') await interact(page,w===360);
+        if (theme==='light') await interact(page,w===360 && !route.endsWith('/science/'));
       }
     }
     if (!checks.slice(start).some(c=>['console','pageerror'].includes(c.check)))
@@ -486,8 +561,8 @@ const tally = rows=>Object.fromEntries(statuses.map(s=>[s,rows.filter(r=>r.statu
 function markdown(totals) {
   const lines=['# Site quality', '',
     'Counts are assertions, including repeated checks across viewports and themes. Contrast counts one assertion per state and kind. The tables list each failing element. JSON includes every measurement.',
-    '', 'Mobile weights count unique local resources on disk at 390 px, including visible lazy images forced to load. Limits are 800 KiB per page and 200 KiB per image. Images over 60 KiB also fail above 2.5 times rendered width.',
-    '', 'Touch heights below 44 px fail and 44 to under 48 px warn. Focus uses Tab on English routes. Contrast uses composited solid backgrounds at 390 and 1366 px. Complex backgrounds need manual review. Interaction deltas are signed CSS pixels with reduced motion. Stable controls fail above 1 px. Opening a disclosure or dialog intentionally changes height. Initial checks use both themes. Expanded controls are exercised in light mode.',''];
+    '', 'At 390 px Chromium measures gzip-encoded response bodies before forced lazy loading. Limits are 800 KiB initial, 90 KiB code and 400 KiB per image. Inline images over 200 KiB or above 2.5 times rendered width and 60 KiB fail. Explicit lightbox downloads at these thresholds warn.',
+    '', 'Standalone targets require 44 px in both dimensions and primary buttons require 48 px. Secondary targets under 48 px warn. Focus uses Tab on English routes. Contrast uses composited solid backgrounds at 390 and 1366 px. Complex backgrounds need manual review. Interaction deltas are signed CSS pixels with reduced motion. Diagram height spread must stay within 0.2 px. Other stable controls allow 1 px. Opening a disclosure or dialog intentionally changes height. Initial checks use both themes. Expanded controls are exercised in light mode.',''];
   function table(title,headers,rows) {
     lines.push('## '+title,'',headers.join(' | '),headers.map(()=>'---').join(' | '));
     for (const row of rows) lines.push(row.map(x=>String(x??'').replaceAll('|','\\|').replaceAll('\n',' ')).join(' | '));
@@ -499,7 +574,8 @@ function markdown(totals) {
     const rows=checks.filter(c=>c.route===r);
     return [r,rows.filter(c=>c.check==='overflow').length,...Object.values(tally(rows))];
   }));
-  table('Page weight',['Route','Mode','Bytes','Files','Result'],assets.map(a=>[a.route,a.theme,a.bytes,a.resources.length,a.bytes>819200?'fail':'pass']));
+  table('Page weight',['Route','Mode','Initial','Code','Idle','Additional lazy images'],assets.map(a=>[a.route,a.theme,a.bytes,a.code,a.idle,a.lazy?.reduce((n,i)=>n+i.bytes,0)]));
+  table('On-demand originals',['Route','Path','Bytes'],groups['lightbox download']?.map(c=>[c.route,c.detail.src,c.detail.bytes]) ?? []);
   const where=c=>[c.route,c.theme,c.width,c.status];
   const head=['Route','Mode','Width','Result'];
   for (const [name,rows] of Object.entries(groups)) {
