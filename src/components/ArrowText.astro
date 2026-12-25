@@ -18,4 +18,4 @@ const cut = label.lastIndexOf(' ');
 const head = cut < 0 ? '' : label.slice(0, cut + 1);
 const tail = cut < 0 ? label : label.slice(cut + 1);
 ---
-{head}<span class="arrow-tail">{tail}<Icon name={icon} /></span>
+<span class="arrow-text">{head}<span class="arrow-tail">{tail}<Icon name={icon} /></span></span>
